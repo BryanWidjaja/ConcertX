@@ -17,13 +17,13 @@
     app:endIconContentDescription="@string/cd_increase_quantity"
     app:endIconDrawable="@drawable/ic_add"
     app:endIconMode="custom"
-    app:endIconTint="@color/cx_on_surface"
+    app:endIconTint="@color/sel_stepper_icon"
     app:expandedHintEnabled="false"
     app:hintTextColor="@color/cx_on_surface_variant"
     app:startIconCheckable="false"
     app:startIconContentDescription="@string/cd_decrease_quantity"
     app:startIconDrawable="@drawable/ic_remove"
-    app:startIconTint="@color/cx_on_surface">
+    app:startIconTint="@color/sel_stepper_icon">
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/et_quantity"

@@ -1,97 +1,83 @@
 package com.example.concertx.ui.components
 
-import android.content.res.ColorStateList
 import android.text.Editable
 import android.text.TextWatcher
-import androidx.core.content.ContextCompat
-import com.example.concertx.R
+import android.view.View
+import com.example.concertx.util.QuantityRules
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.R as MaterialR
 
 class QuantityStepperBinder(
-    private val stepperLayout: TextInputLayout,
+    stepperLayout: TextInputLayout,
     private val minQuantity: Int = 1,
-    private val maxStock: Int = Int.MAX_VALUE,
-    private val onQuantityChanged: ((Int) -> Unit)? = null,
 ) {
     private val editText = checkNotNull(stepperLayout.editText)
-    private val colorEnabled = ContextCompat.getColor(stepperLayout.context, R.color.cx_on_surface)
-    private val colorDisabled = ContextCompat.getColor(
-        stepperLayout.context,
-        R.color.cx_outline_variant,
-    )
-    private var isInternalUpdate = false
+    private val decreaseIcon: View = stepperLayout.findViewById(MaterialR.id.text_input_start_icon)
+    private val increaseIcon: View = stepperLayout.findViewById(MaterialR.id.text_input_end_icon)
+    private var maxQuantity = Int.MAX_VALUE
+    private var onUserChange: (String) -> Unit = {}
+    private var isProgrammaticChange = false
 
     init {
-        setupListeners()
-        updateIconStates(currentValue())
-    }
-
-    private fun setupListeners() {
         stepperLayout.setStartIconOnClickListener {
-            val currentQuantity = currentValue()
-            if (currentQuantity > minQuantity) {
-                setValue(currentQuantity - 1)
-            }
+            stepBy(-1)
         }
-
         stepperLayout.setEndIconOnClickListener {
-            val currentQuantity = currentValue()
-            if (currentQuantity < maxStock) {
-                val nextQuantity = if (currentQuantity <= 0) 1 else currentQuantity + 1
-                setValue(nextQuantity)
-            }
+            stepBy(1)
+        }
+        editText.addTextChangedListener(UserEditWatcher())
+    }
+
+    fun bind(text: String, maxQuantity: Int, onUserChange: (String) -> Unit) {
+        this.maxQuantity = maxQuantity
+        this.onUserChange = onUserChange
+        isProgrammaticChange = true
+        editText.setText(text)
+        editText.setSelection(text.length)
+        isProgrammaticChange = false
+        refreshIconStates()
+    }
+
+    fun currentText(): String {
+        return editText.text?.toString().orEmpty()
+    }
+
+    private fun stepBy(delta: Int) {
+        val currentValue = currentText().trim().toIntOrNull() ?: 0
+        val nextValue = QuantityRules.clamp(currentValue + delta, minQuantity, maxQuantity)
+
+        if (nextValue == currentValue) {
+            return
         }
 
-        editText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(
-                text: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int,
-            ) = Unit
+        val nextText = nextValue.toString()
+        editText.setText(nextText)
+        editText.setSelection(nextText.length)
+    }
 
-            override fun onTextChanged(
-                text: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int,
-            ) = Unit
+    private fun refreshIconStates() {
+        val currentValue = currentText().trim().toIntOrNull()
+        decreaseIcon.isEnabled = currentValue != null && currentValue > minQuantity
+        increaseIcon.isEnabled = (currentValue ?: 0) < maxQuantity
+    }
 
-            override fun afterTextChanged(editable: Editable?) {
-                if (isInternalUpdate) {
-                    return
-                }
-                val value = currentValue()
-                updateIconStates(value)
-                onQuantityChanged?.invoke(value)
+    private inner class UserEditWatcher : TextWatcher {
+
+        override fun beforeTextChanged(
+            text: CharSequence?,
+            start: Int,
+            count: Int,
+            after: Int,
+        ) = Unit
+
+        override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
+
+        override fun afterTextChanged(editable: Editable?) {
+            refreshIconStates()
+
+            if (!isProgrammaticChange) {
+                onUserChange(currentText())
             }
-        })
-    }
-
-    fun currentValue(): Int {
-        val text = editText.text?.toString()?.trim() ?: ""
-        return text.toIntOrNull() ?: 0
-    }
-
-    fun setValue(quantity: Int) {
-        isInternalUpdate = true
-        val text = if (quantity <= 0) "" else quantity.toString()
-        editText.setText(text)
-        editText.setSelection(editText.text?.length ?: 0)
-        isInternalUpdate = false
-
-        updateIconStates(quantity)
-        onQuantityChanged?.invoke(quantity)
-    }
-
-    fun updateIconStates(value: Int) {
-        val canDecrease = value > minQuantity
-        val decreaseColor = if (canDecrease) colorEnabled else colorDisabled
-        stepperLayout.isStartIconCheckable = false
-        stepperLayout.setStartIconTintList(ColorStateList.valueOf(decreaseColor))
-
-        val canIncrease = value < maxStock
-        val increaseColor = if (canIncrease) colorEnabled else colorDisabled
-        stepperLayout.setEndIconTintList(ColorStateList.valueOf(increaseColor))
+        }
     }
 }
