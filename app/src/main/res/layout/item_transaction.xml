@@ -11,8 +11,8 @@
     android:orientation="vertical"
     android:padding="0dp">
 
-    <!-- Header Summary Row (padded) -->
     <LinearLayout
+        android:id="@+id/layout_trx_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -32,6 +32,7 @@
             app:shapeAppearanceOverlay="@style/ShapeAppearance.ConcertX.Small" />
 
         <LinearLayout
+            android:id="@+id/layout_trx_info"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_16"
@@ -78,11 +79,12 @@
                 <TextView
                     android:id="@+id/tv_trx_chip_past"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_8"
                     android:background="@drawable/bg_chip"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center"
+                    android:minHeight="24dp"
                     android:paddingStart="@dimen/space_8"
                     android:paddingEnd="@dimen/space_8"
                     android:text="@string/chip_past"
@@ -96,7 +98,6 @@
 
     </LinearLayout>
 
-    <!-- Perforation Line spanning full width with edge cutouts -->
     <com.example.concertx.ui.components.PerforationView
         android:id="@+id/view_perforation"
         android:layout_width="match_parent"
@@ -104,7 +105,6 @@
         android:layout_marginTop="@dimen/space_12"
         android:layout_marginBottom="@dimen/space_12" />
 
-    <!-- Bottom Actions Container (padded) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -113,17 +113,18 @@
         android:paddingEnd="@dimen/space_16"
         android:paddingBottom="@dimen/space_16">
 
-        <!-- Saved Quantity Plate -->
         <LinearLayout
             android:id="@+id/layout_saved_plate"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_12"
-            android:background="@drawable/bg_saved_plate_active"
             android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="@dimen/space_12"
-            android:paddingEnd="@dimen/space_12">
+            android:paddingTop="@dimen/space_4"
+            android:paddingEnd="@dimen/space_12"
+            android:paddingBottom="@dimen/space_4">
 
             <TextView
                 android:id="@+id/tv_saved_label"
@@ -146,49 +147,10 @@
 
         </LinearLayout>
 
-        <!-- Stepper Control -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+        <include
+            android:id="@+id/stepper_container"
+            layout="@layout/view_quantity_stepper" />
 
-            <include
-                android:id="@+id/stepper_container"
-                layout="@layout/view_quantity_stepper" />
-
-            <!-- Reserved Error Line -->
-            <LinearLayout
-                android:id="@+id/layout_error_line"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/field_error_height"
-                android:layout_marginTop="@dimen/space_4"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/space_16"
-                android:paddingEnd="@dimen/space_16"
-                android:visibility="invisible">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error" />
-
-                <TextView
-                    android:id="@+id/tv_stepper_error"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_4"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:textColor="@color/cx_error"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Action Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_row_height"

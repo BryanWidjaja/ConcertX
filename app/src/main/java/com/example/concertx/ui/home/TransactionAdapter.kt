@@ -3,6 +3,7 @@ package com.example.concertx.ui.home
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -11,14 +12,17 @@ import com.example.concertx.R
 import com.example.concertx.data.model.TransactionItem
 import com.example.concertx.databinding.ItemTransactionBinding
 import com.example.concertx.ui.components.QuantityStepperBinder
+import com.example.concertx.ui.components.SignalPlateDrawable
 import com.example.concertx.util.Formatters
 
+private const val LARGE_FONT_SCALE = 1.5f
+
 class TransactionAdapter(
-    private val onUpdateClick: (TransactionItem, Int) -> Unit,
+    private val onUpdateClick: (TransactionItem, String) -> Unit,
     private val onDeleteClick: (TransactionItem) -> Unit,
 ) : ListAdapter<TransactionItem, TransactionAdapter.TransactionViewHolder>(DiffCallback) {
 
-    private val draftQuantities = mutableMapOf<Long, Int>()
+    private val draftTexts = mutableMapOf<Long, String>()
     private val rowErrors = mutableMapOf<Long, String>()
 
     object DiffCallback : DiffUtil.ItemCallback<TransactionItem>() {
@@ -48,7 +52,7 @@ class TransactionAdapter(
     }
 
     fun clearRowDraft(transactionId: Long) {
-        draftQuantities.remove(transactionId)
+        draftTexts.remove(transactionId)
         rowErrors.remove(transactionId)
     }
 
@@ -68,7 +72,16 @@ class TransactionAdapter(
     inner class TransactionViewHolder(private val binding: ItemTransactionBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        private var stepperBinder: QuantityStepperBinder? = null
+        private val stepperLayout = binding.stepperContainer.tilStepper
+        private val stepperBinder = QuantityStepperBinder(stepperLayout)
+
+        init {
+            stepperLayout.isErrorEnabled = true
+
+            if (binding.root.resources.configuration.fontScale >= LARGE_FONT_SCALE) {
+                stackLargeFontLayout()
+            }
+        }
 
         fun bind(item: TransactionItem) {
             binding.tvTrxTitle.text = item.title
@@ -82,16 +95,31 @@ class TransactionAdapter(
 
             bindSavedPlate(item, isPast)
             bindStepper(item)
-            bindError(item)
 
             binding.btnUpdateQuantity.setOnClickListener {
-                val quantityToUpdate = stepperBinder?.currentValue() ?: 0
-                onUpdateClick(item, quantityToUpdate)
+                onUpdateClick(item, stepperBinder.currentText())
             }
 
             binding.btnDelete.setOnClickListener {
                 onDeleteClick(item)
             }
+        }
+
+        private fun stackLargeFontLayout() {
+            val spacing = binding.root.resources.getDimensionPixelSize(R.dimen.space_8)
+
+            binding.layoutTrxHeader.orientation = LinearLayout.VERTICAL
+            binding.layoutTrxInfo.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                topMargin = spacing
+            }
+            binding.layoutSavedPlate.orientation = LinearLayout.VERTICAL
+            binding.tvSavedLabel.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
         }
 
         private fun bindSavedPlate(item: TransactionItem, isPast: Boolean) {
@@ -107,7 +135,13 @@ class TransactionAdapter(
                     ContextCompat.getColor(context, R.color.cx_on_surface),
                 )
             } else {
-                binding.layoutSavedPlate.setBackgroundResource(R.drawable.bg_saved_plate_active)
+                val radius = context.resources.getDimension(R.dimen.corner_small)
+
+                binding.layoutSavedPlate.background = SignalPlateDrawable.create(
+                    context,
+                    topStartRadius = radius,
+                    bottomRadius = radius,
+                )
                 binding.tvSavedLabel.setTextColor(
                     ContextCompat.getColor(context, R.color.cx_on_surface),
                 )
@@ -118,35 +152,17 @@ class TransactionAdapter(
         }
 
         private fun bindStepper(item: TransactionItem) {
-            val currentDraft = draftQuantities[item.transactionId] ?: item.quantity
+            val savedText = item.quantity.toString()
+            val draftText = draftTexts[item.transactionId] ?: savedText
 
-            stepperBinder = QuantityStepperBinder(
-                stepperLayout = binding.stepperContainer.tilStepper,
-                maxStock = item.stock + item.quantity,
-            ) { newQuantity ->
-                draftQuantities[item.transactionId] = newQuantity
-                val isChanged = newQuantity > 0 && newQuantity != item.quantity
-                binding.btnUpdateQuantity.isEnabled = isChanged
-
-                if (rowErrors.containsKey(item.transactionId)) {
-                    rowErrors.remove(item.transactionId)
-                    binding.layoutErrorLine.visibility = View.INVISIBLE
-                }
+            stepperBinder.bind(draftText, maxQuantity = item.stock + item.quantity) { text ->
+                draftTexts[item.transactionId] = text
+                rowErrors.remove(item.transactionId)
+                stepperLayout.error = null
+                binding.btnUpdateQuantity.isEnabled = text != savedText
             }
-            stepperBinder?.setValue(currentDraft)
-
-            val isDraftChanged = currentDraft > 0 && currentDraft != item.quantity
-            binding.btnUpdateQuantity.isEnabled = isDraftChanged
-        }
-
-        private fun bindError(item: TransactionItem) {
-            val error = rowErrors[item.transactionId]
-            if (!error.isNullOrEmpty()) {
-                binding.tvStepperError.text = error
-                binding.layoutErrorLine.visibility = View.VISIBLE
-            } else {
-                binding.layoutErrorLine.visibility = View.INVISIBLE
-            }
+            stepperLayout.error = rowErrors[item.transactionId]
+            binding.btnUpdateQuantity.isEnabled = draftText != savedText
         }
     }
 }

@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
@@ -16,7 +17,12 @@ import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.data.model.TransactionItem
 import com.example.concertx.data.model.UpdateResult
 import com.example.concertx.databinding.FragmentTransactionBinding
+import com.example.concertx.util.QuantityCheck
+import com.example.concertx.util.QuantityRules
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class TransactionFragment : Fragment() {
 
@@ -44,13 +50,12 @@ class TransactionFragment : Fragment() {
         transactionDao = TransactionDao(DatabaseHelper.getInstance(context))
 
         setupRecyclerView()
-        loadTransactions()
     }
 
     private fun setupRecyclerView() {
         adapter = TransactionAdapter(
-            onUpdateClick = { item, newQuantity ->
-                handleUpdateQuantity(item, newQuantity)
+            onUpdateClick = { item, draftText ->
+                handleUpdateQuantity(item, draftText)
             },
             onDeleteClick = { item ->
                 handleDeleteTransaction(item)
@@ -66,7 +71,13 @@ class TransactionFragment : Fragment() {
             return
         }
 
-        val items = transactionDao.getForUser(userId)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val items = withContext(Dispatchers.IO) { transactionDao.getForUser(userId) }
+            showTransactions(items)
+        }
+    }
+
+    private fun showTransactions(items: List<TransactionItem>) {
         if (items.isEmpty()) {
             binding.rvTransactions.visibility = View.GONE
             binding.emptyStateTrx.root.visibility = View.VISIBLE
@@ -84,13 +95,37 @@ class TransactionFragment : Fragment() {
         Toast.makeText(requireContext(), messageId, Toast.LENGTH_SHORT).show()
     }
 
-    private fun handleUpdateQuantity(item: TransactionItem, newQuantity: Int) {
-        if (newQuantity <= 0) {
-            adapter.setRowError(item.transactionId, getString(R.string.err_qty_invalid))
-            return
-        }
+    private fun handleUpdateQuantity(item: TransactionItem, draftText: String) {
+        val limit = item.stock + item.quantity
 
-        when (val result = transactionDao.updateQuantity(item.transactionId, newQuantity)) {
+        when (val check = QuantityRules.check(draftText, limit)) {
+            QuantityCheck.Empty -> {
+                adapter.setRowError(item.transactionId, getString(R.string.err_qty_empty))
+            }
+            QuantityCheck.NotPositive -> {
+                adapter.setRowError(item.transactionId, getString(R.string.err_qty_invalid))
+            }
+            is QuantityCheck.OverLimit -> {
+                adapter.setRowError(
+                    item.transactionId,
+                    getString(R.string.err_qty_stock_update, check.limit),
+                )
+            }
+            is QuantityCheck.Valid -> saveQuantity(item, check.quantity)
+        }
+    }
+
+    private fun saveQuantity(item: TransactionItem, newQuantity: Int) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                transactionDao.updateQuantity(item.transactionId, newQuantity)
+            }
+            showUpdateResult(item, result)
+        }
+    }
+
+    private fun showUpdateResult(item: TransactionItem, result: UpdateResult) {
+        when (result) {
             is UpdateResult.Success -> {
                 showToast(R.string.msg_update_success)
                 adapter.clearRowDraft(item.transactionId)
@@ -108,19 +143,28 @@ class TransactionFragment : Fragment() {
         }
     }
 
+    private fun deleteTransaction(item: TransactionItem) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val isDeleted = withContext(Dispatchers.IO) {
+                transactionDao.delete(item.transactionId)
+            }
+
+            if (isDeleted) {
+                showToast(R.string.msg_delete_success)
+                adapter.clearRowDraft(item.transactionId)
+                loadTransactions()
+            } else {
+                showToast(R.string.err_generic)
+            }
+        }
+    }
+
     private fun handleDeleteTransaction(item: TransactionItem) {
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.Theme_ConcertX_Dialog)
             .setTitle(R.string.dialog_delete_title)
             .setMessage(getString(R.string.dialog_delete_body, item.quantity, item.title))
             .setPositiveButton(R.string.btn_delete) { _, _ ->
-                val success = transactionDao.delete(item.transactionId)
-                if (success) {
-                    showToast(R.string.msg_delete_success)
-                    adapter.clearRowDraft(item.transactionId)
-                    loadTransactions()
-                } else {
-                    showToast(R.string.err_generic)
-                }
+                deleteTransaction(item)
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
@@ -133,7 +177,7 @@ class TransactionFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (_binding != null) {
+        if (_binding != null && !isHidden) {
             loadTransactions()
         }
     }
