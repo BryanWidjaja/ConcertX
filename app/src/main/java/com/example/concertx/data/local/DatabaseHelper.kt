@@ -6,7 +6,8 @@ import android.database.sqlite.SQLiteOpenHelper
 
 class DatabaseHelper(
     context: Context,
-) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+    databaseName: String? = DATABASE_NAME,
+) : SQLiteOpenHelper(context, databaseName, null, DATABASE_VERSION) {
 
     companion object {
         const val DATABASE_NAME = "concertx.db"
