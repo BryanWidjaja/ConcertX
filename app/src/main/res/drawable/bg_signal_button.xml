@@ -12,9 +12,11 @@
                 <shape android:shape="rectangle">
                     <corners android:radius="@dimen/corner_medium" />
                     <gradient
-                        android:angle="135"
-                        android:startColor="@color/cx_neon"
+                        android:angle="0"
+                        android:centerColor="@color/cx_neon"
+                        android:centerX="0.35"
                         android:endColor="@color/cx_mint"
+                        android:startColor="@color/cx_neon"
                         android:type="linear" />
                 </shape>
             </item>

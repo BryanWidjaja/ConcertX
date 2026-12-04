@@ -15,6 +15,7 @@
     <dimen name="corner_medium">12dp</dimen>
     <dimen name="corner_large">16dp</dimen>
     <dimen name="cut_corner">12dp</dimen>
+    <dimen name="plate_stroke">1dp</dimen>
 
     <!-- Target & Component Heights -->
     <dimen name="touch_min">48dp</dimen>
