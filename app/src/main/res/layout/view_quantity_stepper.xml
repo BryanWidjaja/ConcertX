@@ -28,7 +28,8 @@
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/et_quantity"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/field_height"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/field_height"
         android:fontFamily="@font/jetbrains_mono"
         android:gravity="center"
         android:imeOptions="actionDone"

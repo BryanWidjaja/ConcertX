@@ -1,14 +1,18 @@
 package com.example.concertx.ui.detail
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.example.concertx.BuildConfig
 import com.example.concertx.R
@@ -21,7 +25,6 @@ import com.example.concertx.data.model.PurchaseResult
 import com.example.concertx.databinding.ActivityConcertDetailBinding
 import com.example.concertx.ui.components.QuantityStepperBinder
 import com.example.concertx.ui.components.SignalPlateDrawable
-import com.example.concertx.ui.home.LOCATION_SEPARATOR
 import com.example.concertx.ui.home.setPoster
 import com.example.concertx.util.Formatters
 import com.example.concertx.util.QuantityCheck
@@ -32,9 +35,10 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapColorScheme
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.MarkerOptions
 import java.util.Locale
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,6 +48,8 @@ private const val COORDINATES_FORMAT = "%.4f, %.4f"
 private const val MAP_ZOOM = 15f
 private const val LARGE_FONT_SCALE = 1.5f
 private const val MIN_TICKET_QUANTITY = 1
+private const val SCRIM_EXTRA_HEIGHT_DP = 48
+private const val TOP_BAR_FADE_MILLIS = 150L
 
 class ConcertDetailActivity : AppCompatActivity() {
 
@@ -55,6 +61,7 @@ class ConcertDetailActivity : AppCompatActivity() {
 
     private var currentStock: Int = 0
     private var isPurchasing = false
+    private var isTopBarShown = false
 
     companion object {
         const val EXTRA_CONCERT_ID = "extra_concert_id"
@@ -62,6 +69,10 @@ class ConcertDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivityConcertDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -77,6 +88,7 @@ class ConcertDetailActivity : AppCompatActivity() {
         setupDockPlate()
         setupLargeFontLayout()
         setupWindowInsets()
+        setupTopBar()
         binding.btnBackDetail.setOnClickListener {
             finish()
         }
@@ -133,34 +145,86 @@ class ConcertDetailActivity : AppCompatActivity() {
 
     private fun setupWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val barTypes = WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout()
+            val bars = insets.getInsets(barTypes)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
             val spacing = resources.getDimensionPixelSize(R.dimen.space_16)
-            val backParams = binding.btnBackDetail.layoutParams as? ViewGroup.MarginLayoutParams
-            backParams?.topMargin = systemBars.top + spacing
-            binding.btnBackDetail.layoutParams = backParams
+            applyHeroInsets(bars.top, spacing)
 
-            binding.dockBuyBar.setPadding(spacing, spacing, spacing, spacing + systemBars.bottom)
+            binding.root.setPadding(bars.left, 0, bars.right, 0)
+            binding.topBarDetail.setPadding(
+                binding.topBarDetail.paddingLeft,
+                bars.top,
+                binding.topBarDetail.paddingRight,
+                0,
+            )
+            binding.dockBuyBar.setPadding(
+                spacing,
+                spacing,
+                spacing,
+                spacing + max(bars.bottom, keyboard.bottom),
+            )
             insets
+        }
+    }
+
+    private fun applyHeroInsets(topInset: Int, spacing: Int) {
+        val backParams = binding.btnBackDetail.layoutParams as? ViewGroup.MarginLayoutParams
+        backParams?.topMargin = topInset + spacing
+        binding.btnBackDetail.layoutParams = backParams
+
+        val scrimExtra = (SCRIM_EXTRA_HEIGHT_DP * resources.displayMetrics.density).toInt()
+        val scrimParams = binding.viewHeroScrim.layoutParams
+        scrimParams.height = topInset + scrimExtra
+        binding.viewHeroScrim.layoutParams = scrimParams
+    }
+
+    private fun setupTopBar() {
+        binding.btnBackTopBar.setOnClickListener {
+            finish()
+        }
+        binding.scrollDetail.setOnScrollChangeListener(
+            NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
+                val revealOffset = binding.heroContainer.height - binding.topBarDetail.height
+                updateTopBar(isVisible = scrollY >= revealOffset)
+            },
+        )
+    }
+
+    private fun updateTopBar(isVisible: Boolean) {
+        if (isVisible == isTopBarShown) {
+            return
+        }
+
+        isTopBarShown = isVisible
+        val topBar = binding.topBarDetail
+        if (isVisible) {
+            topBar.visibility = View.VISIBLE
+            topBar.animate().alpha(1f).setDuration(TOP_BAR_FADE_MILLIS).start()
+        } else {
+            topBar.animate().alpha(0f).setDuration(TOP_BAR_FADE_MILLIS).withEndAction {
+                if (!isTopBarShown) {
+                    topBar.visibility = View.INVISIBLE
+                }
+            }
         }
     }
 
     private fun bindConcertData(concert: Concert) {
         binding.ivDetailHero.setPoster(concert.image)
         binding.tvDetailTitle.text = concert.title
+        binding.tvTopBarTitle.text = concert.title
         binding.tvDetailArtist.text = concert.artist
         binding.tvDetailDate.text = Formatters.dateDetail(concert.date)
         binding.tvDetailLocation.text = formatLocation(concert)
         binding.tvDetailDescription.text = concert.description
         binding.tvDetailPrice.text = Formatters.price(concert.price)
-
-        val isPast = Formatters.isPast(concert.date)
-        binding.tvDetailChipPast.visibility = if (isPast) View.VISIBLE else View.GONE
-
         updateStockDisplay(concert.stock)
     }
 
     private fun formatLocation(concert: Concert): String {
-        return "${concert.venue}$LOCATION_SEPARATOR${concert.city}"
+        return Formatters.location(concert.venue, concert.city)
     }
 
     private fun updateStockDisplay(stock: Int) {
@@ -202,6 +266,11 @@ class ConcertDetailActivity : AppCompatActivity() {
         Toast.makeText(this, getString(messageId, *formatArgs), Toast.LENGTH_SHORT).show()
     }
 
+    private fun showStockToast(limit: Int) {
+        val message = resources.getQuantityString(R.plurals.err_qty_stock, limit, limit)
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
     private fun handleBuyClick(concert: Concert) {
         if (isPurchasing) {
             return
@@ -210,7 +279,7 @@ class ConcertDetailActivity : AppCompatActivity() {
         when (val check = QuantityRules.check(stepperBinder.currentText(), currentStock)) {
             is QuantityCheck.Empty -> showToast(R.string.err_qty_empty)
             is QuantityCheck.NotPositive -> showToast(R.string.err_qty_invalid)
-            is QuantityCheck.OverLimit -> showToast(R.string.err_qty_stock, check.limit)
+            is QuantityCheck.OverLimit -> showStockToast(check.limit)
             is QuantityCheck.Valid -> purchase(concert, check.quantity)
         }
     }
@@ -243,7 +312,7 @@ class ConcertDetailActivity : AppCompatActivity() {
         when (result) {
             is PurchaseResult.Success -> handlePurchaseSuccess(concert, quantity)
             is PurchaseResult.OutOfStock -> {
-                showToast(R.string.err_qty_stock, result.stockLeft)
+                showStockToast(result.stockLeft)
                 updateStockDisplay(result.stockLeft)
                 bindStepper("")
             }
@@ -255,7 +324,13 @@ class ConcertDetailActivity : AppCompatActivity() {
     }
 
     private suspend fun handlePurchaseSuccess(concert: Concert, quantity: Int) {
-        showToast(R.string.msg_buy_success, quantity, concert.title)
+        val message = resources.getQuantityString(
+            R.plurals.msg_buy_success,
+            quantity,
+            quantity,
+            concert.title,
+        )
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
         val updated = withContext(Dispatchers.IO) { concertDao.getById(concert.concertId) }
         val newStock = updated?.stock ?: (currentStock - quantity)
@@ -282,7 +357,7 @@ class ConcertDetailActivity : AppCompatActivity() {
             return existing
         }
 
-        val options = GoogleMapOptions().liteMode(true).mapColorScheme(MapColorScheme.DARK)
+        val options = GoogleMapOptions().liteMode(true)
         val mapFragment = SupportMapFragment.newInstance(options)
         supportFragmentManager.beginTransaction()
             .replace(R.id.map_container, mapFragment)
@@ -302,9 +377,17 @@ class ConcertDetailActivity : AppCompatActivity() {
                 .position(position)
                 .title(concert.venue)
                 .snippet(concert.city)
-            googleMap.addMarker(marker)
+            val mapStyle = MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_dark)
+            googleMap.setMapStyle(mapStyle)
+            googleMap.setOnMapClickListener(::ignoreMapClick)
             googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, MAP_ZOOM))
+            val venueMarker = googleMap.addMarker(marker) ?: return@getMapAsync
+            venueMarker.showInfoWindow()
+            googleMap.setOnMapLoadedCallback(venueMarker::showInfoWindow)
         }
+    }
+
+    private fun ignoreMapClick(position: LatLng) {
     }
 
     private fun showMapFallback(concert: Concert) {

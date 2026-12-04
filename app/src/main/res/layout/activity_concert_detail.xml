@@ -2,8 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/cx_surface">
+    android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll_detail"
@@ -19,8 +18,9 @@
             android:orientation="vertical">
 
             <FrameLayout
+                android:id="@+id/hero_container"
                 android:layout_width="match_parent"
-                android:layout_height="270dp">
+                android:layout_height="@dimen/detail_hero_height">
 
                 <ImageView
                     android:id="@+id/iv_detail_hero"
@@ -30,6 +30,13 @@
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_poster_placeholder" />
+
+                <View
+                    android:id="@+id/view_hero_scrim"
+                    android:layout_width="match_parent"
+                    android:layout_height="96dp"
+                    android:background="@drawable/bg_hero_scrim"
+                    android:importantForAccessibility="no" />
 
                 <ImageButton
                     android:id="@+id/btn_back_detail"
@@ -73,71 +80,29 @@
                     android:textColor="@color/cx_on_surface_variant"
                     android:textSize="14sp" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tv_detail_date"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_16"
+                    android:drawablePadding="@dimen/space_8"
+                    android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:textColor="@color/cx_on_surface"
+                    android:textSize="16sp"
+                    app:drawableStartCompat="@drawable/ic_calendar_today" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_calendar_today" />
-
-                    <TextView
-                        android:id="@+id/tv_detail_date"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_8"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:textColor="@color/cx_on_surface"
-                        android:textSize="16sp" />
-
-                    <TextView
-                        android:id="@+id/tv_detail_chip_past"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="24dp"
-                        android:layout_marginStart="@dimen/space_8"
-                        android:background="@drawable/bg_chip"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:gravity="center"
-                        android:paddingStart="@dimen/space_8"
-                        android:paddingEnd="@dimen/space_8"
-                        android:text="@string/chip_past"
-                        android:textColor="@color/cx_on_surface_variant"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tv_detail_location"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_8"
+                    android:drawablePadding="@dimen/space_8"
+                    android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_location_on" />
-
-                    <TextView
-                        android:id="@+id/tv_detail_location"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_8"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:textColor="@color/cx_on_surface"
-                        android:textSize="16sp" />
-
-                </LinearLayout>
+                    android:textColor="@color/cx_on_surface"
+                    android:textSize="16sp"
+                    app:drawableStartCompat="@drawable/ic_location_on" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -183,6 +148,43 @@
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/top_bar_detail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0"
+        android:background="@color/cx_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_12"
+        android:paddingEnd="@dimen/space_16"
+        android:visibility="invisible"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btn_back_top_bar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_button"
+            android:contentDescription="@string/cd_navigate_up"
+            android:src="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:id="@+id/tv_top_bar_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:maxLines="1"
+            android:textColor="@color/cx_on_surface"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/dock_buy_bar"
