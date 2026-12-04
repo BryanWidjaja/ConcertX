@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:background="@color/cx_surface">
 
-    <!-- Top App Bar with Back Button -->
     <LinearLayout
         android:id="@+id/app_bar_otp"
         android:layout_width="match_parent"
@@ -61,7 +60,6 @@
                 android:textColor="@color/cx_on_surface_variant"
                 android:textSize="16sp" />
 
-            <!-- Centered 6-digit Code Field (Frame 03) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/til_otp_code"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -80,6 +78,8 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_otp_code"
+                    android:autofillHints="smsOTPCode"
+                    android:importantForAutofill="yes"
                     android:layout_width="match_parent"
                     android:layout_height="64dp"
                     android:fontFamily="@font/jetbrains_mono"
@@ -94,7 +94,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Expiry countdown -->
             <TextView
                 android:id="@+id/tv_otp_expiry"
                 android:layout_width="wrap_content"
@@ -104,42 +103,25 @@
                 android:textColor="@color/cx_on_surface_variant"
                 android:textSize="14sp" />
 
-            <!-- Resend Control with timer icon -->
-            <LinearLayout
-                android:id="@+id/layout_resend_control"
+            <TextView
+                android:id="@+id/tv_resend_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
                 android:clickable="true"
+                android:drawablePadding="@dimen/space_8"
+                android:drawableStart="@drawable/ic_timer"
                 android:focusable="true"
+                android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center_vertical"
                 android:minHeight="@dimen/touch_min"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/iv_resend_timer"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_timer" />
-
-                <TextView
-                    android:id="@+id/tv_resend_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_8"
-                    android:fontFamily="@font/jetbrains_mono"
-                    android:textColor="@color/cx_on_surface_variant"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
+                android:textColor="@color/cx_on_surface_variant"
+                android:textSize="14sp" />
 
         </LinearLayout>
 
     </ScrollView>
 
-    <!-- Bottom Docked Verify Code Button -->
     <LinearLayout
         android:id="@+id/layout_dock_otp"
         android:layout_width="match_parent"

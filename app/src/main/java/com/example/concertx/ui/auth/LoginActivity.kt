@@ -1,13 +1,20 @@
 package com.example.concertx.ui.auth
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +28,7 @@ import com.example.concertx.data.model.User
 import com.example.concertx.databinding.ActivityLoginBinding
 import com.example.concertx.ui.home.HomeActivity
 import com.example.concertx.util.PasswordHasher
+import com.example.concertx.util.SmsResult
 import com.example.concertx.util.SmsSender
 import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -29,6 +37,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val PACKAGE_URI_SCHEME = "package"
+private const val LINK_SEPARATOR = " "
+
+fun buildLinkText(context: Context, promptId: Int, actionId: Int): CharSequence {
+    val text = SpannableStringBuilder(context.getString(promptId))
+    text.append(LINK_SEPARATOR)
+
+    val actionStart = text.length
+    text.append(context.getString(actionId))
+    val accentColor = ContextCompat.getColor(context, R.color.cx_accent)
+    text.setSpan(
+        StyleSpan(Typeface.BOLD),
+        actionStart,
+        text.length,
+        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+    )
+    text.setSpan(
+        ForegroundColorSpan(accentColor),
+        actionStart,
+        text.length,
+        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+    )
+
+    return text
+}
 
 class LoginActivity : AppCompatActivity() {
 
@@ -47,7 +79,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        dbHelper = DatabaseHelper(this)
+        dbHelper = DatabaseHelper.getInstance(this)
         userDao = UserDao(dbHelper)
         sessionManager = SessionManager(this)
         otpManager = OtpManager(this)
@@ -76,6 +108,7 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
+        finishSubmitting()
         if (!shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
             showPermanentlyDeniedDialog()
         } else {
@@ -105,7 +138,12 @@ class LoginActivity : AppCompatActivity() {
             handleLogin()
         }
 
-        binding.layoutRegisterLink.setOnClickListener {
+        binding.tvRegisterLink.text = buildLinkText(
+            this,
+            R.string.link_register_prompt,
+            R.string.link_register_action,
+        )
+        binding.tvRegisterLink.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java)
             startActivity(intent)
         }
@@ -137,33 +175,52 @@ class LoginActivity : AppCompatActivity() {
             val isValid = user != null && PasswordHasher.verify(password, user.passwordHash)
 
             withContext(Dispatchers.Main) {
-                isSubmitting = false
-                binding.btnLogin.isEnabled = true
-
-                if (!isValid) {
+                if (user == null || !isValid) {
+                    finishSubmitting()
                     showToast(R.string.err_login_invalid)
-                } else {
-                    pendingUser = user
-                    requestOtpForUser(user)
+                    return@withContext
                 }
+
+                pendingUser = user
+                requestOtpForUser(user)
             }
         }
     }
 
-    private fun requestOtpForUser(user: User?) {
+    private fun requestOtpForUser(user: User) {
         if (SmsSender.hasPermission(this)) {
-            proceedToSendOtp(checkNotNull(user))
+            proceedToSendOtp(user)
         } else {
             smsPermissionLauncher.launch(Manifest.permission.SEND_SMS)
         }
     }
 
+    private fun finishSubmitting() {
+        isSubmitting = false
+        binding.btnLogin.isEnabled = true
+    }
+
     private fun proceedToSendOtp(user: User) {
         val code = otpManager.issue(user.userId)
-        val isSent = SmsSender.sendOtp(this, user.phoneNumber, code)
 
-        if (isSent) {
+        SmsSender.sendOtp(this, user.phoneNumber, code) { result ->
+            if (!isDestroyed) {
+                handleSmsResult(result, code)
+            }
+        }
+    }
+
+    private fun handleSmsResult(result: SmsResult, code: String) {
+        if (result == SmsResult.SENT) {
+            finishSubmitting()
             navigateToOtp()
+            return
+        }
+
+        if (result == SmsResult.NO_PERMISSION) {
+            otpManager.clear()
+            finishSubmitting()
+            showToast(R.string.err_sms_permission)
             return
         }
 
@@ -171,6 +228,7 @@ class LoginActivity : AppCompatActivity() {
             showDebugCodeDialog(code)
         } else {
             otpManager.clear()
+            finishSubmitting()
             showToast(R.string.err_sms_failed)
         }
     }
@@ -180,6 +238,7 @@ class LoginActivity : AppCompatActivity() {
             .setTitle(R.string.dialog_debug_code_title)
             .setMessage(getString(R.string.dialog_debug_code_body, code))
             .setPositiveButton(R.string.btn_continue) { _, _ ->
+                finishSubmitting()
                 navigateToOtp()
             }
             .setCancelable(false)

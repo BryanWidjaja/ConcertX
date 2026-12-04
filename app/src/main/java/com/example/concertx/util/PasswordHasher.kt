@@ -1,6 +1,7 @@
 package com.example.concertx.util
 
 import android.util.Base64
+import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -47,7 +48,9 @@ object PasswordHasher {
             val testHash = factory.generateSecret(spec).encoded
 
             MessageDigest.isEqual(testHash, expectedHash)
-        } catch (error: Exception) {
+        } catch (error: IllegalArgumentException) {
+            false
+        } catch (error: GeneralSecurityException) {
             false
         }
     }

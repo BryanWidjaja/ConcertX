@@ -1,6 +1,7 @@
 package com.example.concertx.ui.auth
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.concertx.BuildConfig
 import com.example.concertx.R
@@ -19,6 +21,7 @@ import com.example.concertx.data.local.prefs.OtpManager
 import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.databinding.ActivityOtpBinding
 import com.example.concertx.ui.home.HomeActivity
+import com.example.concertx.util.SmsResult
 import com.example.concertx.util.SmsSender
 import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -40,6 +43,7 @@ class OtpActivity : AppCompatActivity() {
     private val tickerHandler = Handler(Looper.getMainLooper())
     private var isTickerRunning = false
     private var isVerifying = false
+    private var isResending = false
 
     private val tickerRunnable = object : Runnable {
         override fun run() {
@@ -53,8 +57,7 @@ class OtpActivity : AppCompatActivity() {
         binding = ActivityOtpBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val dbHelper = DatabaseHelper(this)
-        userDao = UserDao(dbHelper)
+        userDao = UserDao(DatabaseHelper.getInstance(this))
         otpManager = OtpManager(this)
         sessionManager = SessionManager(this)
 
@@ -116,7 +119,7 @@ class OtpActivity : AppCompatActivity() {
             handleVerify()
         }
 
-        binding.layoutResendControl.setOnClickListener {
+        binding.tvResendText.setOnClickListener {
             handleResend()
         }
     }
@@ -187,7 +190,10 @@ class OtpActivity : AppCompatActivity() {
     private fun applyResendColor(colorId: Int) {
         val color = ContextCompat.getColor(this, colorId)
         binding.tvResendText.setTextColor(color)
-        binding.ivResendTimer.setColorFilter(color)
+        TextViewCompat.setCompoundDrawableTintList(
+            binding.tvResendText,
+            ColorStateList.valueOf(color),
+        )
     }
 
     private fun handleVerify() {
@@ -226,6 +232,10 @@ class OtpActivity : AppCompatActivity() {
     }
 
     private fun handleResend() {
+        if (isResending) {
+            return
+        }
+
         if (otpManager.remainingCooldownSeconds() > 0) {
             return
         }
@@ -235,30 +245,46 @@ class OtpActivity : AppCompatActivity() {
             return
         }
 
+        isResending = true
         val userId = otpManager.getUserId()
         lifecycleScope.launch(Dispatchers.IO) {
             val user = userDao.findById(userId)
             if (user == null) {
                 withContext(Dispatchers.Main) {
+                    isResending = false
                     showToast(R.string.err_generic)
                 }
                 return@launch
             }
 
             val newCode = otpManager.resend(userId)
-            if (newCode != null) {
-                val isSent = SmsSender.sendOtp(this@OtpActivity, user.phoneNumber, newCode)
-                withContext(Dispatchers.Main) {
-                    showResendResult(isSent, newCode)
+            withContext(Dispatchers.Main) {
+                if (newCode == null) {
+                    isResending = false
+                } else {
+                    sendResendCode(user.phoneNumber, newCode)
                 }
             }
         }
     }
 
-    private fun showResendResult(isSent: Boolean, newCode: String) {
-        if (isSent) {
-            showToast(R.string.msg_otp_resent)
-            updateCountdowns()
+    private fun sendResendCode(phoneNumber: String, newCode: String) {
+        SmsSender.sendOtp(this, phoneNumber, newCode) { result ->
+            isResending = false
+            if (!isDestroyed) {
+                showResendResult(result, newCode)
+            }
+        }
+    }
+
+    private fun showResendResult(result: SmsResult, newCode: String) {
+        if (result == SmsResult.SENT) {
+            showResent()
+            return
+        }
+
+        if (result == SmsResult.NO_PERMISSION) {
+            showToast(R.string.err_sms_permission)
             return
         }
 
@@ -272,6 +298,10 @@ class OtpActivity : AppCompatActivity() {
             .setMessage(getString(R.string.dialog_debug_code_body, newCode))
             .setPositiveButton(R.string.btn_continue, null)
             .show()
+        showResent()
+    }
+
+    private fun showResent() {
         showToast(R.string.msg_otp_resent)
         updateCountdowns()
     }

@@ -81,26 +81,23 @@ class OtpManager(context: Context) {
         return (System.currentTimeMillis() - sentAt) > EXPIRY_DURATION_MS
     }
 
-    fun isCooldown(): Boolean {
-        val lastSent = getLastSentAtMillis()
-        if (lastSent <= 0L) {
-            return false
-        }
-        return (System.currentTimeMillis() - lastSent) < COOLDOWN_DURATION_MS
-    }
-
     fun remainingCooldownSeconds(): Int {
         val lastSent = getLastSentAtMillis()
         val elapsed = System.currentTimeMillis() - lastSent
-        val remainingSeconds = (COOLDOWN_DURATION_MS - elapsed) / MILLIS_PER_SECOND
-        return if (remainingSeconds > 0) remainingSeconds.toInt() else 0
+        return ceilSeconds(COOLDOWN_DURATION_MS - elapsed)
     }
 
     fun remainingExpirySeconds(): Int {
         val sentAt = getSentAtMillis()
         val elapsed = System.currentTimeMillis() - sentAt
-        val remainingSeconds = (EXPIRY_DURATION_MS - elapsed) / MILLIS_PER_SECOND
-        return if (remainingSeconds > 0) remainingSeconds.toInt() else 0
+        return ceilSeconds(EXPIRY_DURATION_MS - elapsed)
+    }
+
+    private fun ceilSeconds(remainingMillis: Long): Int {
+        if (remainingMillis <= 0L) {
+            return 0
+        }
+        return ((remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
     }
 
     fun clear() {

@@ -33,7 +33,7 @@ class RegisterActivity : AppCompatActivity() {
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        dbHelper = DatabaseHelper(this)
+        dbHelper = DatabaseHelper.getInstance(this)
         userDao = UserDao(dbHelper)
 
         setupInsets()
@@ -58,7 +58,12 @@ class RegisterActivity : AppCompatActivity() {
             handleRegister()
         }
 
-        binding.layoutLoginLink.setOnClickListener {
+        binding.tvLoginLink.text = buildLinkText(
+            this,
+            R.string.link_login_prompt,
+            R.string.link_login_action,
+        )
+        binding.tvLoginLink.setOnClickListener {
             finish()
         }
     }
