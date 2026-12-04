@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/space_16"
+    android:layout_marginTop="@dimen/space_4"
+    android:layout_marginEnd="@dimen/space_16"
+    android:layout_marginBottom="@dimen/space_12"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:padding="0dp">
+
+    <!-- Header Summary Row (padded) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_16"
+        android:paddingTop="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iv_trx_thumb"
+            android:layout_width="@dimen/poster_trx"
+            android:layout_height="@dimen/poster_trx"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_poster_placeholder"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.ConcertX.Small" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_16"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_trx_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:maxLines="2"
+                android:textColor="@color/cx_on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_trx_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:singleLine="true"
+                android:textColor="@color/cx_on_surface_variant"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_trx_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:textColor="@color/cx_on_surface"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_trx_chip_past"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:background="@drawable/bg_chip"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/space_8"
+                    android:paddingEnd="@dimen/space_8"
+                    android:text="@string/chip_past"
+                    android:textColor="@color/cx_on_surface_variant"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Perforation Line spanning full width with edge cutouts -->
+    <com.example.concertx.ui.components.PerforationView
+        android:id="@+id/view_perforation"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_marginBottom="@dimen/space_12" />
+
+    <!-- Bottom Actions Container (padded) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:paddingBottom="@dimen/space_16">
+
+        <!-- Saved Quantity Plate -->
+        <LinearLayout
+            android:id="@+id/layout_saved_plate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="@dimen/space_12"
+            android:background="@drawable/bg_saved_plate_active"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_12"
+            android:paddingEnd="@dimen/space_12">
+
+            <TextView
+                android:id="@+id/tv_saved_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/label_saved_quantity"
+                android:textColor="@color/cx_on_surface"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tv_saved_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textColor="@color/cx_neon"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Stepper Control -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/stepper_container"
+                layout="@layout/view_quantity_stepper" />
+
+            <!-- Reserved Error Line -->
+            <LinearLayout
+                android:id="@+id/layout_error_line"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/field_error_height"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_16"
+                android:paddingEnd="@dimen/space_16"
+                android:visibility="invisible">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_error" />
+
+                <TextView
+                    android:id="@+id/tv_stepper_error"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_4"
+                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:textColor="@color/cx_error"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Action Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_row_height"
+            android:layout_marginTop="@dimen/space_8"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_update_quantity"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/button_row_height"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tonal_button"
+                android:enabled="false"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/btn_update_quantity"
+                android:textColor="@color/sel_tonal_button_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_delete"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_row_height"
+                android:layout_marginStart="@dimen/space_8"
+                android:background="@drawable/bg_error_outline_button"
+                android:drawableStart="@drawable/ic_delete"
+                android:drawablePadding="@dimen/space_4"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:paddingStart="@dimen/space_16"
+                android:paddingEnd="@dimen/space_16"
+                android:text="@string/btn_delete"
+                android:textColor="@color/cx_error"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>
