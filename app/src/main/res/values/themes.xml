@@ -1,9 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Variant 27: Dark Theme Only -->
     <style name="Theme.ConcertX" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
-        <!-- Brand and System Colors -->
         <item name="colorPrimary">@color/cx_accent</item>
         <item name="colorOnPrimary">@color/cx_on_accent</item>
         <item name="colorPrimaryContainer">@color/cx_accent_container</item>
@@ -23,20 +21,16 @@
         <item name="colorError">@color/cx_error</item>
         <item name="colorOnError">@color/cx_on_error</item>
 
-        <!-- System Bars -->
         <item name="android:windowBackground">@color/cx_surface</item>
-        <item name="android:statusBarColor">@color/cx_surface</item>
-        <item name="android:navigationBarColor">@color/cx_surface_container</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
 
-        <!-- Default Typography -->
         <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textAllCaps">false</item>
         <item name="textAllCaps">false</item>
 
-        <!-- Component Styles -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ConcertX.MaterialAlertDialog</item>
         <item name="bottomNavigationStyle">@style/Widget.ConcertX.BottomNavigationView</item>
     </style>
 
@@ -78,11 +72,12 @@
         <item name="android:textFontWeight" tools:targetApi="p">500</item>
     </style>
 
-    <style name="Theme.ConcertX.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="android:background">@color/cx_surface_container</item>
-        <item name="colorSurface">@color/cx_surface_container</item>
+    <style name="ThemeOverlay.ConcertX.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/cx_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cx_surface_container_high</item>
         <item name="colorOnSurface">@color/cx_on_surface</item>
         <item name="colorOnSurfaceVariant">@color/cx_on_surface_variant</item>
         <item name="colorPrimary">@color/cx_accent</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.ConcertX.Dialog</item>
     </style>
 </resources>
