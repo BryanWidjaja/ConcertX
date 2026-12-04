@@ -20,10 +20,15 @@ import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.databinding.ActivityOtpBinding
 import com.example.concertx.ui.home.HomeActivity
 import com.example.concertx.util.SmsSender
+import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val TICKER_INTERVAL_MILLIS = 1000L
+private const val SECONDS_PER_MINUTE = 60
 
 class OtpActivity : AppCompatActivity() {
 
@@ -39,7 +44,7 @@ class OtpActivity : AppCompatActivity() {
     private val tickerRunnable = object : Runnable {
         override fun run() {
             updateCountdowns()
-            tickerHandler.postDelayed(this, 1000)
+            tickerHandler.postDelayed(this, TICKER_INTERVAL_MILLIS)
         }
     }
 
@@ -80,13 +85,13 @@ class OtpActivity : AppCompatActivity() {
                 binding.appBarOtp.paddingLeft,
                 systemBars.top,
                 binding.appBarOtp.paddingRight,
-                binding.appBarOtp.paddingBottom
+                binding.appBarOtp.paddingBottom,
             )
             binding.layoutDockOtp.setPadding(
                 binding.layoutDockOtp.paddingLeft,
                 binding.layoutDockOtp.paddingTop,
                 binding.layoutDockOtp.paddingRight,
-                systemBars.bottom.coerceAtLeast(binding.layoutDockOtp.paddingBottom)
+                systemBars.bottom.coerceAtLeast(binding.layoutDockOtp.paddingBottom),
             )
             insets
         }
@@ -130,62 +135,81 @@ class OtpActivity : AppCompatActivity() {
         }
     }
 
+    private fun showToast(messageId: Int) {
+        Toast.makeText(this, messageId, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun formatCountdown(totalSeconds: Int): String {
+        val minutes = totalSeconds / SECONDS_PER_MINUTE
+        val seconds = totalSeconds % SECONDS_PER_MINUTE
+        return String.format(Locale.ROOT, "%d:%02d", minutes, seconds)
+    }
+
     private fun updateCountdowns() {
-        // Expiry
-        val remExpiry = otpManager.remainingExpirySeconds()
-        if (remExpiry > 0) {
-            val minutes = remExpiry / 60
-            val seconds = remExpiry % 60
-            binding.tvOtpExpiry.text = getString(R.string.otp_expires_prefix) + String.format("%d:%02d", minutes, seconds)
-            binding.tvOtpExpiry.setTextColor(ContextCompat.getColor(this, R.color.cx_on_surface_variant))
+        updateExpiryCountdown()
+        updateResendCountdown()
+    }
+
+    private fun updateExpiryCountdown() {
+        val remainingExpirySeconds = otpManager.remainingExpirySeconds()
+
+        if (remainingExpirySeconds > 0) {
+            val countdown = formatCountdown(remainingExpirySeconds)
+            binding.tvOtpExpiry.text = getString(R.string.otp_expires_prefix) + countdown
+            binding.tvOtpExpiry.setTextColor(
+                ContextCompat.getColor(this, R.color.cx_on_surface_variant),
+            )
         } else {
             binding.tvOtpExpiry.text = getString(R.string.err_otp_expired)
             binding.tvOtpExpiry.setTextColor(ContextCompat.getColor(this, R.color.cx_error))
         }
+    }
 
-        // Cooldown
-        val remCooldown = otpManager.remainingCooldownSeconds()
+    private fun updateResendCountdown() {
+        val remainingCooldownSeconds = otpManager.remainingCooldownSeconds()
         val resendCount = otpManager.getResendCount()
 
-        if (remCooldown > 0) {
-            val minutes = remCooldown / 60
-            val seconds = remCooldown % 60
-            binding.tvResendText.text = getString(R.string.otp_resend_prefix) + String.format("%d:%02d", minutes, seconds)
-            binding.tvResendText.setTextColor(ContextCompat.getColor(this, R.color.cx_on_surface_variant))
-            binding.ivResendTimer.setColorFilter(ContextCompat.getColor(this, R.color.cx_on_surface_variant))
+        if (remainingCooldownSeconds > 0) {
+            val countdown = formatCountdown(remainingCooldownSeconds)
+            binding.tvResendText.text = getString(R.string.otp_resend_prefix) + countdown
+            applyResendColor(R.color.cx_on_surface_variant)
+            return
+        }
+
+        binding.tvResendText.text = getString(R.string.btn_resend_code)
+        if (resendCount >= OtpManager.MAX_RESENDS) {
+            applyResendColor(R.color.cx_on_surface_variant)
         } else {
-            binding.tvResendText.text = getString(R.string.btn_resend_code)
-            if (resendCount >= OtpManager.MAX_RESENDS) {
-                binding.tvResendText.setTextColor(ContextCompat.getColor(this, R.color.cx_on_surface_variant))
-                binding.ivResendTimer.setColorFilter(ContextCompat.getColor(this, R.color.cx_on_surface_variant))
-            } else {
-                binding.tvResendText.setTextColor(ContextCompat.getColor(this, R.color.cx_accent))
-                binding.ivResendTimer.setColorFilter(ContextCompat.getColor(this, R.color.cx_accent))
-            }
+            applyResendColor(R.color.cx_accent)
         }
     }
 
+    private fun applyResendColor(colorId: Int) {
+        val color = ContextCompat.getColor(this, colorId)
+        binding.tvResendText.setTextColor(color)
+        binding.ivResendTimer.setColorFilter(color)
+    }
+
     private fun handleVerify() {
-        if (isVerifying) return
+        if (isVerifying) {
+            return
+        }
 
         val enteredCode = binding.etOtpCode.text?.toString()?.trim() ?: ""
         val storedCode = otpManager.getCode() ?: ""
 
-        // Rule 1: Code empty
         if (enteredCode.isEmpty()) {
-            Toast.makeText(this, R.string.err_otp_empty, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_otp_empty)
             return
         }
 
-        // Rule 2: Code matches
         if (enteredCode != storedCode) {
-            Toast.makeText(this, R.string.err_otp_wrong, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_otp_wrong)
             return
         }
 
-        // Rule 3: Expiry
         if (otpManager.isExpired()) {
-            Toast.makeText(this, R.string.err_otp_expired, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_otp_expired)
             return
         }
 
@@ -202,14 +226,12 @@ class OtpActivity : AppCompatActivity() {
     }
 
     private fun handleResend() {
-        val remCooldown = otpManager.remainingCooldownSeconds()
-        if (remCooldown > 0) {
-            // Still in cooldown, ignore tap
+        if (otpManager.remainingCooldownSeconds() > 0) {
             return
         }
 
         if (otpManager.getResendCount() >= OtpManager.MAX_RESENDS) {
-            Toast.makeText(this, R.string.err_resend_limit, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_resend_limit)
             return
         }
 
@@ -218,33 +240,39 @@ class OtpActivity : AppCompatActivity() {
             val user = userDao.findById(userId)
             if (user == null) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@OtpActivity, R.string.err_generic, Toast.LENGTH_SHORT).show()
+                    showToast(R.string.err_generic)
                 }
                 return@launch
             }
 
             val newCode = otpManager.resend(userId)
             if (newCode != null) {
-                val sent = SmsSender.sendOtp(this@OtpActivity, user.phoneNumber, newCode)
+                val isSent = SmsSender.sendOtp(this@OtpActivity, user.phoneNumber, newCode)
                 withContext(Dispatchers.Main) {
-                    if (sent) {
-                        Toast.makeText(this@OtpActivity, R.string.msg_otp_resent, Toast.LENGTH_SHORT).show()
-                        updateCountdowns()
-                    } else {
-                        if (BuildConfig.DEBUG) {
-                            MaterialAlertDialogBuilder(this@OtpActivity, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog)
-                                .setTitle(R.string.dialog_debug_code_title)
-                                .setMessage(getString(R.string.dialog_debug_code_body, newCode))
-                                .setPositiveButton(R.string.btn_continue, null)
-                                .show()
-                            Toast.makeText(this@OtpActivity, R.string.msg_otp_resent, Toast.LENGTH_SHORT).show()
-                            updateCountdowns()
-                        } else {
-                            Toast.makeText(this@OtpActivity, R.string.err_sms_failed, Toast.LENGTH_SHORT).show()
-                        }
-                    }
+                    showResendResult(isSent, newCode)
                 }
             }
         }
+    }
+
+    private fun showResendResult(isSent: Boolean, newCode: String) {
+        if (isSent) {
+            showToast(R.string.msg_otp_resent)
+            updateCountdowns()
+            return
+        }
+
+        if (!BuildConfig.DEBUG) {
+            showToast(R.string.err_sms_failed)
+            return
+        }
+
+        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
+            .setTitle(R.string.dialog_debug_code_title)
+            .setMessage(getString(R.string.dialog_debug_code_body, newCode))
+            .setPositiveButton(R.string.btn_continue, null)
+            .show()
+        showToast(R.string.msg_otp_resent)
+        updateCountdowns()
     }
 }

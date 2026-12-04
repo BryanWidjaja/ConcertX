@@ -12,5 +12,5 @@ data class Concert(
     val price: Int,
     val stock: Int,
     val image: String,
-    val description: String
+    val description: String,
 )

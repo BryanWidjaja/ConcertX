@@ -5,18 +5,20 @@ import android.text.Editable
 import android.text.TextWatcher
 import androidx.core.content.ContextCompat
 import com.example.concertx.R
-import com.example.concertx.databinding.ViewQuantityStepperBinding
 import com.google.android.material.textfield.TextInputLayout
 
 class QuantityStepperBinder(
     private val stepperLayout: TextInputLayout,
     private val minQuantity: Int = 1,
     private val maxStock: Int = Int.MAX_VALUE,
-    private val onQuantityChanged: ((Int) -> Unit)? = null
+    private val onQuantityChanged: ((Int) -> Unit)? = null,
 ) {
-    private val editText = stepperLayout.editText!!
+    private val editText = checkNotNull(stepperLayout.editText)
     private val colorEnabled = ContextCompat.getColor(stepperLayout.context, R.color.cx_on_surface)
-    private val colorDisabled = ContextCompat.getColor(stepperLayout.context, R.color.cx_outline_variant)
+    private val colorDisabled = ContextCompat.getColor(
+        stepperLayout.context,
+        R.color.cx_outline_variant,
+    )
     private var isInternalUpdate = false
 
     init {
@@ -26,24 +28,39 @@ class QuantityStepperBinder(
 
     private fun setupListeners() {
         stepperLayout.setStartIconOnClickListener {
-            val curr = currentValue()
-            if (curr > minQuantity) {
-                setValue(curr - 1)
+            val currentQuantity = currentValue()
+            if (currentQuantity > minQuantity) {
+                setValue(currentQuantity - 1)
             }
         }
 
         stepperLayout.setEndIconOnClickListener {
-            val curr = currentValue()
-            if (curr < maxStock) {
-                setValue(if (curr <= 0) 1 else curr + 1)
+            val currentQuantity = currentValue()
+            if (currentQuantity < maxStock) {
+                val nextQuantity = if (currentQuantity <= 0) 1 else currentQuantity + 1
+                setValue(nextQuantity)
             }
         }
 
         editText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (isInternalUpdate) return
+            override fun beforeTextChanged(
+                text: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int,
+            ) = Unit
+
+            override fun onTextChanged(
+                text: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int,
+            ) = Unit
+
+            override fun afterTextChanged(editable: Editable?) {
+                if (isInternalUpdate) {
+                    return
+                }
                 val value = currentValue()
                 updateIconStates(value)
                 onQuantityChanged?.invoke(value)
@@ -56,27 +73,25 @@ class QuantityStepperBinder(
         return text.toIntOrNull() ?: 0
     }
 
-    fun setValue(qty: Int) {
+    fun setValue(quantity: Int) {
         isInternalUpdate = true
-        val text = if (qty <= 0) "" else qty.toString()
+        val text = if (quantity <= 0) "" else quantity.toString()
         editText.setText(text)
         editText.setSelection(editText.text?.length ?: 0)
         isInternalUpdate = false
 
-        updateIconStates(qty)
-        onQuantityChanged?.invoke(qty)
+        updateIconStates(quantity)
+        onQuantityChanged?.invoke(quantity)
     }
 
     fun updateIconStates(value: Int) {
         val canDecrease = value > minQuantity
+        val decreaseColor = if (canDecrease) colorEnabled else colorDisabled
         stepperLayout.isStartIconCheckable = false
-        stepperLayout.setStartIconTintList(
-            ColorStateList.valueOf(if (canDecrease) colorEnabled else colorDisabled)
-        )
+        stepperLayout.setStartIconTintList(ColorStateList.valueOf(decreaseColor))
 
         val canIncrease = value < maxStock
-        stepperLayout.setEndIconTintList(
-            ColorStateList.valueOf(if (canIncrease) colorEnabled else colorDisabled)
-        )
+        val increaseColor = if (canIncrease) colorEnabled else colorDisabled
+        stepperLayout.setEndIconTintList(ColorStateList.valueOf(increaseColor))
     }
 }

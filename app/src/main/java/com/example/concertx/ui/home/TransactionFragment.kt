@@ -1,10 +1,12 @@
 package com.example.concertx.ui.home
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.R
@@ -14,13 +16,12 @@ import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.data.model.TransactionItem
 import com.example.concertx.data.model.UpdateResult
 import com.example.concertx.databinding.FragmentTransactionBinding
-import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class TransactionFragment : Fragment() {
 
     private var _binding: FragmentTransactionBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var sessionManager: SessionManager
     private lateinit var transactionDao: TransactionDao
@@ -29,7 +30,7 @@ class TransactionFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentTransactionBinding.inflate(inflater, container, false)
         return binding.root
@@ -48,8 +49,8 @@ class TransactionFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = TransactionAdapter(
-            onUpdateClick = { item, newQty ->
-                handleUpdateQuantity(item, newQty)
+            onUpdateClick = { item, newQuantity ->
+                handleUpdateQuantity(item, newQuantity)
             },
             onDeleteClick = { item ->
                 handleDeleteTransaction(item)
@@ -61,7 +62,9 @@ class TransactionFragment : Fragment() {
 
     private fun loadTransactions() {
         val userId = sessionManager.current()
-        if (userId == -1L) return
+        if (userId == -1L) {
+            return
+        }
 
         val items = transactionDao.getForUser(userId)
         if (items.isEmpty()) {
@@ -77,26 +80,30 @@ class TransactionFragment : Fragment() {
         }
     }
 
-    private fun handleUpdateQuantity(item: TransactionItem, newQty: Int) {
-        if (newQty <= 0) {
+    private fun showToast(messageId: Int) {
+        Toast.makeText(requireContext(), messageId, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun handleUpdateQuantity(item: TransactionItem, newQuantity: Int) {
+        if (newQuantity <= 0) {
             adapter.setRowError(item.transactionId, getString(R.string.err_qty_invalid))
             return
         }
 
-        when (val result = transactionDao.updateQuantity(item.transactionId, newQty)) {
+        when (val result = transactionDao.updateQuantity(item.transactionId, newQuantity)) {
             is UpdateResult.Success -> {
-                Toast.makeText(requireContext(), R.string.msg_update_success, Toast.LENGTH_SHORT).show()
+                showToast(R.string.msg_update_success)
                 adapter.clearRowDraft(item.transactionId)
                 loadTransactions()
             }
             is UpdateResult.TooMany -> {
                 adapter.setRowError(
                     item.transactionId,
-                    getString(R.string.err_qty_stock_update, result.maxAllowed)
+                    getString(R.string.err_qty_stock_update, result.maxAllowed),
                 )
             }
             is UpdateResult.Error -> {
-                Toast.makeText(requireContext(), R.string.err_generic, Toast.LENGTH_SHORT).show()
+                showToast(R.string.err_generic)
             }
         }
     }
@@ -108,22 +115,20 @@ class TransactionFragment : Fragment() {
             .setPositiveButton(R.string.btn_delete) { _, _ ->
                 val success = transactionDao.delete(item.transactionId)
                 if (success) {
-                    Toast.makeText(requireContext(), R.string.msg_delete_success, Toast.LENGTH_SHORT).show()
+                    showToast(R.string.msg_delete_success)
                     adapter.clearRowDraft(item.transactionId)
                     loadTransactions()
                 } else {
-                    Toast.makeText(requireContext(), R.string.err_generic, Toast.LENGTH_SHORT).show()
+                    showToast(R.string.err_generic)
                 }
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
 
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setTextColor(
-            ContextCompat.getColor(requireContext(), R.color.cx_error)
-        )
-        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)?.setTextColor(
-            ContextCompat.getColor(requireContext(), R.color.cx_accent)
-        )
+        val errorColor = ContextCompat.getColor(requireContext(), R.color.cx_error)
+        val accentColor = ContextCompat.getColor(requireContext(), R.color.cx_accent)
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(errorColor)
+        dialog.getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(accentColor)
     }
 
     override fun onResume() {

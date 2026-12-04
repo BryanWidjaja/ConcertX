@@ -6,7 +6,10 @@ import com.example.concertx.data.local.dao.UserDao
 
 class SessionManager(context: Context) {
 
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = context.getSharedPreferences(
+        PREF_NAME,
+        Context.MODE_PRIVATE,
+    )
 
     companion object {
         private const val PREF_NAME = "session"
@@ -26,8 +29,10 @@ class SessionManager(context: Context) {
     }
 
     fun isValid(userDao: UserDao): Boolean {
-        val id = current()
-        if (id == -1L) return false
-        return userDao.findById(id) != null
+        val userId = current()
+        if (userId == -1L) {
+            return false
+        }
+        return userDao.findById(userId) != null
     }
 }

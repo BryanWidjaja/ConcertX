@@ -5,7 +5,10 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.R
@@ -19,6 +22,8 @@ import com.example.concertx.util.Formatters
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private const val SEARCH_DEBOUNCE_MILLIS = 250L
 
 class SearchActivity : AppCompatActivity() {
 
@@ -34,8 +39,8 @@ class SearchActivity : AppCompatActivity() {
 
         concertDao = ConcertDao(DatabaseHelper.getInstance(this))
 
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.root.setPadding(0, systemBars.top, 0, systemBars.bottom)
             insets
         }
@@ -43,13 +48,12 @@ class SearchActivity : AppCompatActivity() {
         setupRecyclerView()
         setupListeners()
 
-        // Initial search to display all concerts
         performSearch("")
 
         binding.etSearch.requestFocus()
         binding.etSearch.post {
-            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
-            imm?.showSoftInput(binding.etSearch, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            val inputMethodManager = getSystemService(InputMethodManager::class.java)
+            inputMethodManager?.showSoftInput(binding.etSearch, InputMethodManager.SHOW_IMPLICIT)
         }
     }
 
@@ -74,13 +78,25 @@ class SearchActivity : AppCompatActivity() {
         }
 
         binding.etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                val query = s?.toString() ?: ""
+            override fun beforeTextChanged(
+                text: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int,
+            ) = Unit
+
+            override fun onTextChanged(
+                text: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int,
+            ) = Unit
+
+            override fun afterTextChanged(editable: Editable?) {
+                val query = editable?.toString() ?: ""
                 searchJob?.cancel()
                 searchJob = lifecycleScope.launch {
-                    delay(250)
+                    delay(SEARCH_DEBOUNCE_MILLIS)
                     performSearch(query)
                 }
             }
@@ -92,38 +108,47 @@ class SearchActivity : AppCompatActivity() {
         val results = concertDao.search(trimmed)
 
         if (results.isEmpty()) {
-            binding.rvSearchResults.visibility = View.GONE
-            binding.tvSearchCount.visibility = View.GONE
-            binding.emptyStateSearch.root.visibility = View.VISIBLE
-            binding.emptyStateSearch.ivEmptyIcon.setImageResource(R.drawable.ic_search_off)
-            binding.emptyStateSearch.tvEmptyMessage.setText(R.string.empty_search)
-            binding.emptyStateSearch.btnEmptyAction.visibility = View.GONE
-            adapter.submitList(emptyList())
+            showEmptyState()
             return
         }
 
         binding.emptyStateSearch.root.visibility = View.GONE
         binding.rvSearchResults.visibility = View.VISIBLE
 
-        if (trimmed.isEmpty()) {
-            binding.tvSearchCount.visibility = View.GONE
-        } else {
-            binding.tvSearchCount.visibility = View.VISIBLE
-            binding.tvSearchCount.text = if (results.size == 1) {
-                getString(R.string.search_result_count_single, trimmed)
-            } else {
-                getString(R.string.search_result_count, results.size, trimmed)
-            }
-        }
+        showResultCount(trimmed, results.size)
 
         val items = results.map { concert ->
             ConcertListItem.Standard(
                 concert = concert,
                 isPast = Formatters.isPast(concert.date),
-                highlightQuery = if (trimmed.isEmpty()) null else trimmed
+                highlightQuery = if (trimmed.isEmpty()) null else trimmed,
             )
         }
         adapter.submitList(items)
+    }
+
+    private fun showEmptyState() {
+        binding.rvSearchResults.visibility = View.GONE
+        binding.tvSearchCount.visibility = View.GONE
+        binding.emptyStateSearch.root.visibility = View.VISIBLE
+        binding.emptyStateSearch.ivEmptyIcon.setImageResource(R.drawable.ic_search_off)
+        binding.emptyStateSearch.tvEmptyMessage.setText(R.string.empty_search)
+        binding.emptyStateSearch.btnEmptyAction.visibility = View.GONE
+        adapter.submitList(emptyList())
+    }
+
+    private fun showResultCount(trimmedQuery: String, resultCount: Int) {
+        if (trimmedQuery.isEmpty()) {
+            binding.tvSearchCount.visibility = View.GONE
+            return
+        }
+
+        binding.tvSearchCount.visibility = View.VISIBLE
+        binding.tvSearchCount.text = if (resultCount == 1) {
+            getString(R.string.search_result_count_single, trimmedQuery)
+        } else {
+            getString(R.string.search_result_count, resultCount, trimmedQuery)
+        }
     }
 
     override fun onResume() {

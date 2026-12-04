@@ -1,6 +1,5 @@
 package com.example.concertx.ui.home
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +15,7 @@ import com.example.concertx.util.Formatters
 
 class TransactionAdapter(
     private val onUpdateClick: (TransactionItem, Int) -> Unit,
-    private val onDeleteClick: (TransactionItem) -> Unit
+    private val onDeleteClick: (TransactionItem) -> Unit,
 ) : ListAdapter<TransactionItem, TransactionAdapter.TransactionViewHolder>(DiffCallback) {
 
     private val draftQuantities = mutableMapOf<Long, Int>()
@@ -27,7 +26,10 @@ class TransactionAdapter(
             return oldItem.transactionId == newItem.transactionId
         }
 
-        override fun areContentsTheSame(oldItem: TransactionItem, newItem: TransactionItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: TransactionItem,
+            newItem: TransactionItem,
+        ): Boolean {
             return oldItem == newItem
         }
     }
@@ -38,9 +40,10 @@ class TransactionAdapter(
         } else {
             rowErrors.remove(transactionId)
         }
-        val pos = currentList.indexOfFirst { it.transactionId == transactionId }
-        if (pos != -1) {
-            notifyItemChanged(pos)
+
+        val position = currentList.indexOfFirst { it.transactionId == transactionId }
+        if (position != -1) {
+            notifyItemChanged(position)
         }
     }
 
@@ -53,7 +56,7 @@ class TransactionAdapter(
         val binding = ItemTransactionBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false
+            false,
         )
         return TransactionViewHolder(binding)
     }
@@ -68,50 +71,63 @@ class TransactionAdapter(
         private var stepperBinder: QuantityStepperBinder? = null
 
         fun bind(item: TransactionItem) {
-            val context = binding.root.context
-
             binding.tvTrxTitle.text = item.title
-            binding.tvTrxLocation.text = "${item.venue} · ${item.city}"
+            binding.tvTrxLocation.text = "${item.venue}$LOCATION_SEPARATOR${item.city}"
             binding.tvTrxDate.text = Formatters.dateList(item.date)
 
             val isPast = Formatters.isPast(item.date)
             binding.tvTrxChipPast.visibility = if (isPast) View.VISIBLE else View.GONE
 
-            val resId = context.resources.getIdentifier(
-                item.image,
-                "drawable",
-                context.packageName
-            )
-            if (resId != 0) {
-                binding.ivTrxThumb.setImageResource(resId)
-            } else {
-                binding.ivTrxThumb.setImageResource(R.drawable.ic_poster_placeholder)
+            binding.ivTrxThumb.setPoster(item.image)
+
+            bindSavedPlate(item, isPast)
+            bindStepper(item)
+            bindError(item)
+
+            binding.btnUpdateQuantity.setOnClickListener {
+                val quantityToUpdate = stepperBinder?.currentValue() ?: 0
+                onUpdateClick(item, quantityToUpdate)
             }
 
-            // Saved Quantity plate styling (Frame 12)
+            binding.btnDelete.setOnClickListener {
+                onDeleteClick(item)
+            }
+        }
+
+        private fun bindSavedPlate(item: TransactionItem, isPast: Boolean) {
+            val context = binding.root.context
+
             binding.tvSavedValue.text = item.quantity.toString()
             if (isPast) {
                 binding.layoutSavedPlate.setBackgroundResource(R.drawable.bg_past_saved)
-                binding.tvSavedLabel.setTextColor(ContextCompat.getColor(context, R.color.cx_on_surface_variant))
-                binding.tvSavedValue.setTextColor(ContextCompat.getColor(context, R.color.cx_on_surface))
+                binding.tvSavedLabel.setTextColor(
+                    ContextCompat.getColor(context, R.color.cx_on_surface_variant),
+                )
+                binding.tvSavedValue.setTextColor(
+                    ContextCompat.getColor(context, R.color.cx_on_surface),
+                )
             } else {
                 binding.layoutSavedPlate.setBackgroundResource(R.drawable.bg_saved_plate_active)
-                binding.tvSavedLabel.setTextColor(ContextCompat.getColor(context, R.color.cx_on_surface))
-                binding.tvSavedValue.setTextColor(ContextCompat.getColor(context, R.color.cx_neon))
+                binding.tvSavedLabel.setTextColor(
+                    ContextCompat.getColor(context, R.color.cx_on_surface),
+                )
+                binding.tvSavedValue.setTextColor(
+                    ContextCompat.getColor(context, R.color.cx_neon),
+                )
             }
+        }
 
+        private fun bindStepper(item: TransactionItem) {
             val currentDraft = draftQuantities[item.transactionId] ?: item.quantity
 
-            // Stepper setup
             stepperBinder = QuantityStepperBinder(
                 stepperLayout = binding.stepperContainer.tilStepper,
-                maxStock = item.stock + item.quantity
-            ) { newQty ->
-                draftQuantities[item.transactionId] = newQty
-                // Update button enabled only when draft differs from saved value (Frame 12 / RATIONALE)
-                binding.btnUpdateQuantity.isEnabled = (newQty > 0 && newQty != item.quantity)
+                maxStock = item.stock + item.quantity,
+            ) { newQuantity ->
+                draftQuantities[item.transactionId] = newQuantity
+                val isChanged = newQuantity > 0 && newQuantity != item.quantity
+                binding.btnUpdateQuantity.isEnabled = isChanged
 
-                // Clear inline error on edit
                 if (rowErrors.containsKey(item.transactionId)) {
                     rowErrors.remove(item.transactionId)
                     binding.layoutErrorLine.visibility = View.INVISIBLE
@@ -119,24 +135,17 @@ class TransactionAdapter(
             }
             stepperBinder?.setValue(currentDraft)
 
-            binding.btnUpdateQuantity.isEnabled = (currentDraft > 0 && currentDraft != item.quantity)
+            val isDraftChanged = currentDraft > 0 && currentDraft != item.quantity
+            binding.btnUpdateQuantity.isEnabled = isDraftChanged
+        }
 
-            // Inline Error display (Frame 12)
+        private fun bindError(item: TransactionItem) {
             val error = rowErrors[item.transactionId]
             if (!error.isNullOrEmpty()) {
                 binding.tvStepperError.text = error
                 binding.layoutErrorLine.visibility = View.VISIBLE
             } else {
                 binding.layoutErrorLine.visibility = View.INVISIBLE
-            }
-
-            binding.btnUpdateQuantity.setOnClickListener {
-                val qtyToUpdate = stepperBinder?.currentValue() ?: 0
-                onUpdateClick(item, qtyToUpdate)
-            }
-
-            binding.btnDelete.setOnClickListener {
-                onDeleteClick(item)
             }
         }
     }

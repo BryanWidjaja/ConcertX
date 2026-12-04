@@ -1,5 +1,6 @@
 package com.example.concertx.util
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -11,7 +12,7 @@ object SmsSender {
     fun hasPermission(context: Context): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
-            android.Manifest.permission.SEND_SMS
+            Manifest.permission.SEND_SMS,
         ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -34,7 +35,7 @@ object SmsSender {
             val message = "Your ConcertX code is $code. It expires in 3 minutes."
             smsManager.sendTextMessage(phoneNumber, null, message, null, null)
             true
-        } catch (e: Exception) {
+        } catch (error: Exception) {
             false
         }
     }

@@ -19,25 +19,25 @@ object TextHighlighter {
         val lowerFull = fullText.lowercase()
         val lowerQuery = query.trim().lowercase()
 
-        val bgColor = ContextCompat.getColor(context, R.color.cx_accent_container)
-        val fgColor = ContextCompat.getColor(context, R.color.cx_on_accent_container)
+        val backgroundColor = ContextCompat.getColor(context, R.color.cx_accent_container)
+        val foregroundColor = ContextCompat.getColor(context, R.color.cx_on_accent_container)
 
         var index = lowerFull.indexOf(lowerQuery)
         while (index >= 0) {
-            val end = index + lowerQuery.length
+            val endIndex = index + lowerQuery.length
             spannable.setSpan(
-                BackgroundColorSpan(bgColor),
+                BackgroundColorSpan(backgroundColor),
                 index,
-                end,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                endIndex,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
             spannable.setSpan(
-                ForegroundColorSpan(fgColor),
+                ForegroundColorSpan(foregroundColor),
                 index,
-                end,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                endIndex,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
-            index = lowerFull.indexOf(lowerQuery, end)
+            index = lowerFull.indexOf(lowerQuery, endIndex)
         }
 
         return spannable

@@ -20,7 +20,7 @@ import com.example.concertx.util.Formatters
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var concertDao: ConcertDao
     private lateinit var concertApi: ConcertApi
@@ -29,7 +29,7 @@ class HomeFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
@@ -70,7 +70,6 @@ class HomeFragment : Fragment() {
 
         if (cached.isNotEmpty() && !forceNetwork) {
             displayConcerts(cached)
-            // Silently refresh in background
             fetchFromNetwork(silent = true)
             return
         }
@@ -85,14 +84,20 @@ class HomeFragment : Fragment() {
     private fun fetchFromNetwork(silent: Boolean) {
         concertApi.fetchConcerts(
             onSuccess = { concerts ->
-                if (_binding == null) return@fetchConcerts
+                if (_binding == null) {
+                    return@fetchConcerts
+                }
+
                 concertDao.upsertAll(concerts)
                 val updated = concertDao.getAll()
                 binding.progressHome.visibility = View.GONE
                 displayConcerts(updated)
             },
             onError = {
-                if (_binding == null) return@fetchConcerts
+                if (_binding == null) {
+                    return@fetchConcerts
+                }
+
                 val cached = concertDao.getAll()
                 binding.progressHome.visibility = View.GONE
                 if (cached.isNotEmpty()) {
@@ -106,23 +111,20 @@ class HomeFragment : Fragment() {
 
     private fun displayConcerts(concerts: List<Concert>) {
         if (concerts.isEmpty()) {
-            binding.rvConcerts.visibility = View.GONE
-            binding.emptyStateHome.root.visibility = View.VISIBLE
-            binding.emptyStateHome.ivEmptyIcon.setImageResource(R.drawable.ic_cloud_off)
-            binding.emptyStateHome.tvEmptyMessage.setText(R.string.empty_concerts_cache)
-            binding.emptyStateHome.btnEmptyAction.visibility = View.VISIBLE
-            binding.emptyStateHome.btnEmptyAction.setText(R.string.btn_retry)
-            binding.emptyStateHome.btnEmptyAction.setOnClickListener {
-                loadConcerts(forceNetwork = true)
-            }
+            showEmptyState(R.string.empty_concerts_cache)
             return
         }
 
         binding.emptyStateHome.root.visibility = View.GONE
         binding.rvConcerts.visibility = View.VISIBLE
 
-        val upcoming = concerts.filter { !Formatters.isPast(it.date) }.sortedBy { it.date }
-        val past = concerts.filter { Formatters.isPast(it.date) }.sortedByDescending { it.date }
+        adapter.submitList(buildListItems(concerts))
+    }
+
+    private fun buildListItems(concerts: List<Concert>): List<ConcertListItem> {
+        val (pastConcerts, upcomingConcerts) = concerts.partition { Formatters.isPast(it.date) }
+        val upcoming = upcomingConcerts.sortedBy { it.date }
+        val past = pastConcerts.sortedByDescending { it.date }
 
         val items = mutableListOf<ConcertListItem>()
 
@@ -141,14 +143,18 @@ class HomeFragment : Fragment() {
             }
         }
 
-        adapter.submitList(items)
+        return items
     }
 
     private fun showErrorState() {
+        showEmptyState(R.string.err_fetch_failed)
+    }
+
+    private fun showEmptyState(messageId: Int) {
         binding.rvConcerts.visibility = View.GONE
         binding.emptyStateHome.root.visibility = View.VISIBLE
         binding.emptyStateHome.ivEmptyIcon.setImageResource(R.drawable.ic_cloud_off)
-        binding.emptyStateHome.tvEmptyMessage.setText(R.string.err_fetch_failed)
+        binding.emptyStateHome.tvEmptyMessage.setText(messageId)
         binding.emptyStateHome.btnEmptyAction.visibility = View.VISIBLE
         binding.emptyStateHome.btnEmptyAction.setText(R.string.btn_retry)
         binding.emptyStateHome.btnEmptyAction.setOnClickListener {

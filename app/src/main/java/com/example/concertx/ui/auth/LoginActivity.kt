@@ -2,11 +2,9 @@ package com.example.concertx.ui.auth
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -24,10 +22,13 @@ import com.example.concertx.databinding.ActivityLoginBinding
 import com.example.concertx.ui.home.HomeActivity
 import com.example.concertx.util.PasswordHasher
 import com.example.concertx.util.SmsSender
+import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val PACKAGE_URI_SCHEME = "package"
 
 class LoginActivity : AppCompatActivity() {
 
@@ -42,16 +43,7 @@ class LoginActivity : AppCompatActivity() {
 
     private val smsPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (isGranted) {
-                pendingUser?.let { proceedToSendOtp(it) }
-            } else {
-                if (!shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
-                    // Permanently denied (D8)
-                    showPermanentlyDeniedDialog()
-                } else {
-                    Toast.makeText(this, R.string.err_sms_permission, Toast.LENGTH_SHORT).show()
-                }
-            }
+            handleSmsPermissionResult(isGranted)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,7 +52,6 @@ class LoginActivity : AppCompatActivity() {
         sessionManager = SessionManager(this)
         otpManager = OtpManager(this)
 
-        // Session check before setContentView (Decision D6)
         if (sessionManager.isValid(userDao)) {
             val intent = Intent(this, HomeActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -79,6 +70,23 @@ class LoginActivity : AppCompatActivity() {
         setupListeners()
     }
 
+    private fun handleSmsPermissionResult(isGranted: Boolean) {
+        if (isGranted) {
+            pendingUser?.let { proceedToSendOtp(it) }
+            return
+        }
+
+        if (!shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
+            showPermanentlyDeniedDialog()
+        } else {
+            showToast(R.string.err_sms_permission)
+        }
+    }
+
+    private fun showToast(messageId: Int) {
+        Toast.makeText(this, messageId, Toast.LENGTH_SHORT).show()
+    }
+
     private fun setupInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -86,7 +94,7 @@ class LoginActivity : AppCompatActivity() {
                 binding.layoutTopBand.paddingLeft,
                 systemBars.top,
                 binding.layoutTopBand.paddingRight,
-                binding.layoutTopBand.paddingBottom
+                binding.layoutTopBand.paddingBottom,
             )
             insets
         }
@@ -104,20 +112,20 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun handleLogin() {
-        if (isSubmitting) return
+        if (isSubmitting) {
+            return
+        }
 
         val username = binding.etUsername.text?.toString()?.trim() ?: ""
         val password = binding.etPassword.text?.toString() ?: ""
 
-        // Validation rule 1
         if (username.isEmpty()) {
-            Toast.makeText(this, R.string.err_username_empty, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_username_empty)
             return
         }
 
-        // Validation rule 2
         if (password.isEmpty()) {
-            Toast.makeText(this, R.string.err_password_empty, Toast.LENGTH_SHORT).show()
+            showToast(R.string.err_password_empty)
             return
         }
 
@@ -133,41 +141,49 @@ class LoginActivity : AppCompatActivity() {
                 binding.btnLogin.isEnabled = true
 
                 if (!isValid) {
-                    Toast.makeText(this@LoginActivity, R.string.err_login_invalid, Toast.LENGTH_SHORT).show()
+                    showToast(R.string.err_login_invalid)
                 } else {
                     pendingUser = user
-                    if (SmsSender.hasPermission(this@LoginActivity)) {
-                        proceedToSendOtp(user)
-                    } else {
-                        smsPermissionLauncher.launch(Manifest.permission.SEND_SMS)
-                    }
+                    requestOtpForUser(user)
                 }
             }
         }
     }
 
+    private fun requestOtpForUser(user: User?) {
+        if (SmsSender.hasPermission(this)) {
+            proceedToSendOtp(checkNotNull(user))
+        } else {
+            smsPermissionLauncher.launch(Manifest.permission.SEND_SMS)
+        }
+    }
+
     private fun proceedToSendOtp(user: User) {
         val code = otpManager.issue(user.userId)
-        val sent = SmsSender.sendOtp(this, user.phoneNumber, code)
+        val isSent = SmsSender.sendOtp(this, user.phoneNumber, code)
 
-        if (sent) {
+        if (isSent) {
             navigateToOtp()
-        } else {
-            if (BuildConfig.DEBUG) {
-                // Debug fallback dialog (D8 / EXT-04)
-                MaterialAlertDialogBuilder(this, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog)
-                    .setTitle(R.string.dialog_debug_code_title)
-                    .setMessage(getString(R.string.dialog_debug_code_body, code))
-                    .setPositiveButton(R.string.btn_continue) { _, _ ->
-                        navigateToOtp()
-                    }
-                    .setCancelable(false)
-                    .show()
-            } else {
-                otpManager.clear()
-                Toast.makeText(this, R.string.err_sms_failed, Toast.LENGTH_SHORT).show()
-            }
+            return
         }
+
+        if (BuildConfig.DEBUG) {
+            showDebugCodeDialog(code)
+        } else {
+            otpManager.clear()
+            showToast(R.string.err_sms_failed)
+        }
+    }
+
+    private fun showDebugCodeDialog(code: String) {
+        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
+            .setTitle(R.string.dialog_debug_code_title)
+            .setMessage(getString(R.string.dialog_debug_code_body, code))
+            .setPositiveButton(R.string.btn_continue) { _, _ ->
+                navigateToOtp()
+            }
+            .setCancelable(false)
+            .show()
     }
 
     private fun navigateToOtp() {
@@ -176,12 +192,12 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showPermanentlyDeniedDialog() {
-        MaterialAlertDialogBuilder(this, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog)
+        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
             .setTitle(R.string.dialog_sms_permission_title)
             .setMessage(R.string.dialog_sms_permission_body)
             .setPositiveButton(R.string.btn_open_settings) { _, _ ->
                 val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", packageName, null)
+                    data = Uri.fromParts(PACKAGE_URI_SCHEME, packageName, null)
                 }
                 startActivity(intent)
             }

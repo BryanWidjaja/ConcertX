@@ -8,6 +8,7 @@ import com.android.volley.toolbox.JsonArrayRequest
 import com.android.volley.toolbox.Volley
 import com.example.concertx.data.model.Concert
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 class ConcertApi(context: Context) {
@@ -24,7 +25,7 @@ class ConcertApi(context: Context) {
 
     fun fetchConcerts(
         onSuccess: (List<Concert>) -> Unit,
-        onError: (Exception) -> Unit
+        onError: (Exception) -> Unit,
     ) {
         val request = JsonArrayRequest(
             Request.Method.GET,
@@ -32,21 +33,21 @@ class ConcertApi(context: Context) {
             null,
             { response: JSONArray ->
                 try {
-                    val list = parseConcerts(response)
-                    onSuccess(list)
-                } catch (e: Exception) {
-                    onError(e)
+                    val concerts = parseConcerts(response)
+                    onSuccess(concerts)
+                } catch (error: Exception) {
+                    onError(error)
                 }
             },
             { volleyError ->
                 onError(volleyError)
-            }
+            },
         ).apply {
             tag = REQUEST_TAG
             retryPolicy = DefaultRetryPolicy(
                 TIMEOUT_MS,
                 MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT,
             )
         }
 
@@ -57,32 +58,32 @@ class ConcertApi(context: Context) {
         requestQueue.cancelAll(REQUEST_TAG)
     }
 
-    private fun parseConcerts(array: JSONArray): List<Concert> {
-        val list = mutableListOf<Concert>()
-        for (i in 0 until array.length()) {
-            val obj = array.optJSONObject(i) ?: continue
-            val concert = parseItem(obj)
+    private fun parseConcerts(jsonArray: JSONArray): List<Concert> {
+        val concerts = mutableListOf<Concert>()
+        for (i in 0 until jsonArray.length()) {
+            val jsonObject = jsonArray.optJSONObject(i) ?: continue
+            val concert = parseItem(jsonObject)
             if (concert != null) {
-                list.add(concert)
+                concerts.add(concert)
             }
         }
-        return list
+        return concerts
     }
 
-    private fun parseItem(obj: JSONObject): Concert? {
+    private fun parseItem(jsonObject: JSONObject): Concert? {
         return try {
-            val concertId = obj.getInt("concertId")
-            val title = obj.getString("title")
-            val artist = obj.optString("artist", "")
-            val venue = obj.getString("venue")
-            val city = obj.getString("city")
-            val latitude = obj.getDouble("latitude")
-            val longitude = obj.getDouble("longitude")
-            val date = obj.getString("date")
-            val price = obj.getInt("price")
-            val stock = obj.getInt("stock")
-            val image = obj.getString("image")
-            val description = obj.optString("description", "")
+            val concertId = jsonObject.getInt("concertId")
+            val title = jsonObject.getString("title")
+            val artist = jsonObject.optString("artist", "")
+            val venue = jsonObject.getString("venue")
+            val city = jsonObject.getString("city")
+            val latitude = jsonObject.getDouble("latitude")
+            val longitude = jsonObject.getDouble("longitude")
+            val date = jsonObject.getString("date")
+            val price = jsonObject.getInt("price")
+            val stock = jsonObject.getInt("stock")
+            val image = jsonObject.getString("image")
+            val description = jsonObject.optString("description", "")
 
             Concert(
                 concertId = concertId,
@@ -96,9 +97,9 @@ class ConcertApi(context: Context) {
                 price = price,
                 stock = stock,
                 image = image,
-                description = description
+                description = description,
             )
-        } catch (e: Exception) {
+        } catch (error: JSONException) {
             null
         }
     }

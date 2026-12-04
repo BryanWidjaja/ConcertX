@@ -1,6 +1,9 @@
 package com.example.concertx.data.local.dao
 
 import android.content.ContentValues
+import android.database.Cursor
+import android.database.SQLException
+import android.database.sqlite.SQLiteDatabase
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.model.PurchaseResult
 import com.example.concertx.data.model.TransactionItem
@@ -8,47 +11,38 @@ import com.example.concertx.data.model.UpdateResult
 
 class TransactionDao(private val dbHelper: DatabaseHelper) {
 
-    fun purchase(userId: Long, concertId: Int, qty: Int): PurchaseResult {
+    fun purchase(userId: Long, concertId: Int, quantity: Int): PurchaseResult {
         val db = dbHelper.writableDatabase
         db.beginTransaction()
         try {
-            val stockCursor = db.rawQuery(
-                "SELECT Stock FROM Concerts WHERE ConcertID = ?",
-                arrayOf(concertId.toString())
-            )
-            val currentStock = stockCursor.use {
-                if (it.moveToFirst()) it.getInt(0) else -1
-            }
+            val currentStock = readStock(db, concertId)
 
             if (currentStock < 0) {
                 return PurchaseResult.Error("Concert not found")
             }
-            if (qty > currentStock) {
+            if (quantity > currentStock) {
                 return PurchaseResult.OutOfStock(currentStock)
             }
 
             val values = ContentValues().apply {
                 put("UserID", userId)
                 put("ConcertID", concertId)
-                put("Quantity", qty)
+                put("Quantity", quantity)
             }
-            val trxId = db.insert("Transactions", null, values)
-            if (trxId == -1L) {
+            val transactionId = db.insert("Transactions", null, values)
+            if (transactionId == -1L) {
                 return PurchaseResult.Error("Failed to record transaction")
             }
 
-            val updatedRows = db.compileStatement(
-                "UPDATE Concerts SET Stock = Stock - $qty WHERE ConcertID = $concertId AND Stock >= $qty"
-            ).executeUpdateDelete()
-
+            val updatedRows = decrementStock(db, concertId, quantity)
             if (updatedRows == 0) {
                 return PurchaseResult.OutOfStock(currentStock)
             }
 
             db.setTransactionSuccessful()
-            return PurchaseResult.Success(trxId)
-        } catch (e: Exception) {
-            return PurchaseResult.Error(e.message ?: "Database error")
+            return PurchaseResult.Success(transactionId)
+        } catch (error: SQLException) {
+            return PurchaseResult.Error(error.message ?: "Database error")
         } finally {
             db.endTransaction()
         }
@@ -58,85 +52,56 @@ class TransactionDao(private val dbHelper: DatabaseHelper) {
         val db = dbHelper.readableDatabase
         val cursor = db.rawQuery(
             """
-            SELECT t.TransactionID, t.Quantity, c.ConcertID, c.Title, c.Venue, c.City, c.Date, c.Image, c.Stock, c.Price
+            SELECT t.TransactionID, t.Quantity, c.ConcertID, c.Title, c.Venue, c.City,
+                c.Date, c.Image, c.Stock, c.Price
             FROM Transactions t
             JOIN Concerts c ON c.ConcertID = t.ConcertID
             WHERE t.UserID = ?
             ORDER BY t.TransactionID DESC
             """.trimIndent(),
-            arrayOf(userId.toString())
+            arrayOf(userId.toString()),
         )
-        val list = mutableListOf<TransactionItem>()
-        cursor.use {
-            while (it.moveToNext()) {
-                list.add(
-                    TransactionItem(
-                        transactionId = it.getLong(it.getColumnIndexOrThrow("TransactionID")),
-                        quantity = it.getInt(it.getColumnIndexOrThrow("Quantity")),
-                        concertId = it.getInt(it.getColumnIndexOrThrow("ConcertID")),
-                        title = it.getString(it.getColumnIndexOrThrow("Title")),
-                        venue = it.getString(it.getColumnIndexOrThrow("Venue")),
-                        city = it.getString(it.getColumnIndexOrThrow("City")),
-                        date = it.getString(it.getColumnIndexOrThrow("Date")),
-                        image = it.getString(it.getColumnIndexOrThrow("Image")),
-                        stock = it.getInt(it.getColumnIndexOrThrow("Stock")),
-                        price = it.getInt(it.getColumnIndexOrThrow("Price"))
-                    )
-                )
+        val items = mutableListOf<TransactionItem>()
+        cursor.use { rows ->
+            while (rows.moveToNext()) {
+                items.add(parseTransactionItem(rows))
             }
         }
-        return list
+        return items
     }
 
-    fun updateQuantity(transactionId: Long, newQty: Int): UpdateResult {
+    fun updateQuantity(transactionId: Long, newQuantity: Int): UpdateResult {
         val db = dbHelper.writableDatabase
         db.beginTransaction()
         try {
-            val cursor = db.rawQuery(
-                """
-                SELECT t.UserID, t.Quantity, c.Stock, c.ConcertID 
-                FROM Transactions t 
-                JOIN Concerts c ON c.ConcertID = t.ConcertID 
-                WHERE t.TransactionID = ?
-                """.trimIndent(),
-                arrayOf(transactionId.toString())
-            )
+            val cursor = findTransactionWithStock(db, transactionId)
 
             if (!cursor.moveToFirst()) {
                 cursor.close()
                 return UpdateResult.Error("Transaction not found")
             }
 
-            val oldQty = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
+            val oldQuantity = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
             val stock = cursor.getInt(cursor.getColumnIndexOrThrow("Stock"))
             val concertId = cursor.getInt(cursor.getColumnIndexOrThrow("ConcertID"))
             cursor.close()
 
-            val delta = newQty - oldQty
+            val delta = newQuantity - oldQuantity
             if (delta == 0) {
                 db.setTransactionSuccessful()
-                return UpdateResult.Success(newQty)
+                return UpdateResult.Success(newQuantity)
             }
 
             if (delta > stock) {
-                return UpdateResult.TooMany(stock + oldQty)
+                return UpdateResult.TooMany(stock + oldQuantity)
             }
 
-            val trxValues = ContentValues().apply {
-                put("Quantity", newQty)
-            }
-            db.update("Transactions", trxValues, "TransactionID = ?", arrayOf(transactionId.toString()))
-
-            // UPDATE Concerts SET Stock = Stock - delta
-            db.execSQL(
-                "UPDATE Concerts SET Stock = Stock - ? WHERE ConcertID = ?",
-                arrayOf(delta.toString(), concertId.toString())
-            )
+            writeQuantity(db, transactionId, concertId, newQuantity, delta)
 
             db.setTransactionSuccessful()
-            return UpdateResult.Success(newQty)
-        } catch (e: Exception) {
-            return UpdateResult.Error(e.message ?: "Database update failed")
+            return UpdateResult.Success(newQuantity)
+        } catch (error: SQLException) {
+            return UpdateResult.Error(error.message ?: "Database update failed")
         } finally {
             db.endTransaction()
         }
@@ -148,7 +113,7 @@ class TransactionDao(private val dbHelper: DatabaseHelper) {
         try {
             val cursor = db.rawQuery(
                 "SELECT UserID, ConcertID, Quantity FROM Transactions WHERE TransactionID = ?",
-                arrayOf(transactionId.toString())
+                arrayOf(transactionId.toString()),
             )
             if (!cursor.moveToFirst()) {
                 cursor.close()
@@ -156,24 +121,92 @@ class TransactionDao(private val dbHelper: DatabaseHelper) {
             }
 
             val concertId = cursor.getInt(cursor.getColumnIndexOrThrow("ConcertID"))
-            val qty = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
+            val quantity = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
             cursor.close()
 
-            // Restore stock
             db.execSQL(
                 "UPDATE Concerts SET Stock = Stock + ? WHERE ConcertID = ?",
-                arrayOf(qty.toString(), concertId.toString())
+                arrayOf(quantity.toString(), concertId.toString()),
             )
-
-            // Delete transaction row
             db.delete("Transactions", "TransactionID = ?", arrayOf(transactionId.toString()))
 
             db.setTransactionSuccessful()
             return true
-        } catch (e: Exception) {
+        } catch (error: SQLException) {
             return false
         } finally {
             db.endTransaction()
         }
+    }
+
+    private fun readStock(db: SQLiteDatabase, concertId: Int): Int {
+        val stockCursor = db.rawQuery(
+            "SELECT Stock FROM Concerts WHERE ConcertID = ?",
+            arrayOf(concertId.toString()),
+        )
+        return stockCursor.use { rows ->
+            if (rows.moveToFirst()) rows.getInt(0) else -1
+        }
+    }
+
+    private fun decrementStock(db: SQLiteDatabase, concertId: Int, quantity: Int): Int {
+        val statement = db.compileStatement(
+            "UPDATE Concerts SET Stock = Stock - ? WHERE ConcertID = ? AND Stock >= ?",
+        )
+        return statement.use { compiled ->
+            compiled.bindLong(1, quantity.toLong())
+            compiled.bindLong(2, concertId.toLong())
+            compiled.bindLong(3, quantity.toLong())
+            compiled.executeUpdateDelete()
+        }
+    }
+
+    private fun findTransactionWithStock(db: SQLiteDatabase, transactionId: Long): Cursor {
+        return db.rawQuery(
+            """
+            SELECT t.UserID, t.Quantity, c.Stock, c.ConcertID
+            FROM Transactions t
+            JOIN Concerts c ON c.ConcertID = t.ConcertID
+            WHERE t.TransactionID = ?
+            """.trimIndent(),
+            arrayOf(transactionId.toString()),
+        )
+    }
+
+    private fun writeQuantity(
+        db: SQLiteDatabase,
+        transactionId: Long,
+        concertId: Int,
+        newQuantity: Int,
+        delta: Int,
+    ) {
+        val transactionValues = ContentValues().apply {
+            put("Quantity", newQuantity)
+        }
+        db.update(
+            "Transactions",
+            transactionValues,
+            "TransactionID = ?",
+            arrayOf(transactionId.toString()),
+        )
+        db.execSQL(
+            "UPDATE Concerts SET Stock = Stock - ? WHERE ConcertID = ?",
+            arrayOf(delta.toString(), concertId.toString()),
+        )
+    }
+
+    private fun parseTransactionItem(cursor: Cursor): TransactionItem {
+        return TransactionItem(
+            transactionId = cursor.getLong(cursor.getColumnIndexOrThrow("TransactionID")),
+            quantity = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity")),
+            concertId = cursor.getInt(cursor.getColumnIndexOrThrow("ConcertID")),
+            title = cursor.getString(cursor.getColumnIndexOrThrow("Title")),
+            venue = cursor.getString(cursor.getColumnIndexOrThrow("Venue")),
+            city = cursor.getString(cursor.getColumnIndexOrThrow("City")),
+            date = cursor.getString(cursor.getColumnIndexOrThrow("Date")),
+            image = cursor.getString(cursor.getColumnIndexOrThrow("Image")),
+            stock = cursor.getInt(cursor.getColumnIndexOrThrow("Stock")),
+            price = cursor.getInt(cursor.getColumnIndexOrThrow("Price")),
+        )
     }
 }

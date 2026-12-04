@@ -4,13 +4,15 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val mapsKeyFiles = listOf("local.defaults.properties", "secrets.properties")
+val defaultMapsApiKey = "DEFAULT_API_KEY"
+val mapsKeyFileNames = listOf("local.defaults.properties", "secrets.properties")
 val mapsKeyProperties = Properties()
-mapsKeyFiles
-    .map { rootProject.file(it) }
-    .filter { it.exists() }
-    .forEach { file -> file.inputStream().use { stream -> mapsKeyProperties.load(stream) } }
-val mapsApiKey: String = mapsKeyProperties.getProperty("MAPS_API_KEY", "DEFAULT_API_KEY")
+val mapsKeyFiles = mapsKeyFileNames.map { fileName -> rootProject.file(fileName) }
+val existingMapsKeyFiles = mapsKeyFiles.filter { keyFile -> keyFile.exists() }
+for (keyFile in existingMapsKeyFiles) {
+    keyFile.inputStream().use { stream -> mapsKeyProperties.load(stream) }
+}
+val mapsApiKey: String = mapsKeyProperties.getProperty("MAPS_API_KEY", defaultMapsApiKey)
 
 android {
     namespace = "com.example.concertx"

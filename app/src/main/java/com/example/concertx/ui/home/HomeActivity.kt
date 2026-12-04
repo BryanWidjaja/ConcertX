@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
@@ -48,47 +50,61 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.layoutHomeRoot) { _, insets ->
-            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            androidx.core.view.ViewCompat.dispatchApplyWindowInsets(binding.fragmentHost, insets)
-            binding.fragmentHost.setPadding(0, systemBars.top, 0, 0)
-            binding.bottomNav.setPadding(0, 0, 0, systemBars.bottom)
-            insets
-        }
-
+        setupWindowInsets()
         setupFragments(savedInstanceState)
         setupNavigation()
         setupBackPress()
     }
 
+    private fun setupWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.layoutHomeRoot) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            ViewCompat.dispatchApplyWindowInsets(binding.fragmentHost, insets)
+            binding.fragmentHost.setPadding(0, systemBars.top, 0, 0)
+            binding.bottomNav.setPadding(0, 0, 0, systemBars.bottom)
+            insets
+        }
+    }
+
     private fun setupFragments(savedInstanceState: Bundle?) {
-        val fm = supportFragmentManager
-
         if (savedInstanceState == null) {
-            homeFragment = HomeFragment()
-            transactionFragment = TransactionFragment()
-            profileFragment = ProfileFragment()
-
-            fm.beginTransaction()
-                .add(R.id.fragment_host, homeFragment, TAG_HOME)
-                .add(R.id.fragment_host, transactionFragment, TAG_TICKETS)
-                .hide(transactionFragment)
-                .add(R.id.fragment_host, profileFragment, TAG_PROFILE)
-                .hide(profileFragment)
-                .commit()
-
-            activeFragment = homeFragment
+            addFragments()
         } else {
-            homeFragment = fm.findFragmentByTag(TAG_HOME) as? HomeFragment ?: HomeFragment()
-            transactionFragment = fm.findFragmentByTag(TAG_TICKETS) as? TransactionFragment ?: TransactionFragment()
-            profileFragment = fm.findFragmentByTag(TAG_PROFILE) as? ProfileFragment ?: ProfileFragment()
+            restoreFragments(savedInstanceState)
+        }
+    }
 
-            val activeTag = savedInstanceState.getString(KEY_ACTIVE_TAG, TAG_HOME)
-            activeFragment = when (activeTag) {
-                TAG_TICKETS -> transactionFragment
-                TAG_PROFILE -> profileFragment
-                else -> homeFragment
-            }
+    private fun addFragments() {
+        homeFragment = HomeFragment()
+        transactionFragment = TransactionFragment()
+        profileFragment = ProfileFragment()
+
+        supportFragmentManager.beginTransaction()
+            .add(R.id.fragment_host, homeFragment, TAG_HOME)
+            .add(R.id.fragment_host, transactionFragment, TAG_TICKETS)
+            .hide(transactionFragment)
+            .add(R.id.fragment_host, profileFragment, TAG_PROFILE)
+            .hide(profileFragment)
+            .commit()
+
+        activeFragment = homeFragment
+    }
+
+    private fun restoreFragments(savedInstanceState: Bundle) {
+        val fragmentManager = supportFragmentManager
+        homeFragment = fragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment
+            ?: HomeFragment()
+        transactionFragment =
+            fragmentManager.findFragmentByTag(TAG_TICKETS) as? TransactionFragment
+                ?: TransactionFragment()
+        profileFragment =
+            fragmentManager.findFragmentByTag(TAG_PROFILE) as? ProfileFragment ?: ProfileFragment()
+
+        val activeTag = savedInstanceState.getString(KEY_ACTIVE_TAG, TAG_HOME)
+        activeFragment = when (activeTag) {
+            TAG_TICKETS -> transactionFragment
+            TAG_PROFILE -> profileFragment
+            else -> homeFragment
         }
     }
 
@@ -113,7 +129,9 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun switchFragment(target: Fragment) {
-        if (target === activeFragment) return
+        if (target === activeFragment) {
+            return
+        }
 
         val transaction = supportFragmentManager.beginTransaction()
         activeFragment?.let { transaction.hide(it) }

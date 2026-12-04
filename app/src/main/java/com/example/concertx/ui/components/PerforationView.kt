@@ -10,10 +10,16 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.concertx.R
 
+private const val LINE_STROKE_WIDTH = 2f
+private const val DASH_LENGTH = 12f
+private const val DASH_GAP = 8f
+private const val NOTCH_RADIUS_DP = 8f
+private const val LINE_INSET = 4f
+
 class PerforationView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
     private val notchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -23,29 +29,25 @@ class PerforationView @JvmOverloads constructor(
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2f
+        strokeWidth = LINE_STROKE_WIDTH
         color = ContextCompat.getColor(context, R.color.cx_outline_variant)
-        pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
+        pathEffect = DashPathEffect(floatArrayOf(DASH_LENGTH, DASH_GAP), 0f)
     }
 
     private val linePath = Path()
-    private val notchRadius = 8f * resources.displayMetrics.density
+    private val notchRadius = NOTCH_RADIUS_DP * resources.displayMetrics.density
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val cy = height / 2f
-        val w = width.toFloat()
+        val centerY = height / 2f
+        val viewWidth = width.toFloat()
 
-        // Draw left notch (half circle cutout into the card)
-        canvas.drawCircle(0f, cy, notchRadius, notchPaint)
+        canvas.drawCircle(0f, centerY, notchRadius, notchPaint)
+        canvas.drawCircle(viewWidth, centerY, notchRadius, notchPaint)
 
-        // Draw right notch (half circle cutout into the card)
-        canvas.drawCircle(w, cy, notchRadius, notchPaint)
-
-        // Draw dashed line between notches
         linePath.reset()
-        linePath.moveTo(notchRadius + 4f, cy)
-        linePath.lineTo(w - notchRadius - 4f, cy)
+        linePath.moveTo(notchRadius + LINE_INSET, centerY)
+        linePath.lineTo(viewWidth - notchRadius - LINE_INSET, centerY)
         canvas.drawPath(linePath, linePaint)
     }
 }

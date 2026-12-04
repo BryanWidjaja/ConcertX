@@ -1,8 +1,10 @@
 package com.example.concertx.ui.home
 
+import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -14,18 +16,30 @@ import com.example.concertx.databinding.ItemSectionHeaderBinding
 import com.example.concertx.util.Formatters
 import com.example.concertx.util.TextHighlighter
 
+internal const val LOCATION_SEPARATOR = " · "
+private const val DRAWABLE_RESOURCE_TYPE = "drawable"
+
+internal fun ImageView.setPoster(imageName: String) {
+    val drawableId = resources.getIdentifier(imageName, DRAWABLE_RESOURCE_TYPE, context.packageName)
+    if (drawableId != 0) {
+        setImageResource(drawableId)
+    } else {
+        setImageResource(R.drawable.ic_poster_placeholder)
+    }
+}
+
 sealed class ConcertListItem {
     data class Header(val title: String) : ConcertListItem()
     data class Featured(val concert: Concert) : ConcertListItem()
     data class Standard(
         val concert: Concert,
         val isPast: Boolean,
-        val highlightQuery: String? = null
+        val highlightQuery: String? = null,
     ) : ConcertListItem()
 }
 
 class ConcertAdapter(
-    private val onItemClick: (Concert) -> Unit
+    private val onItemClick: (Concert) -> Unit,
 ) : ListAdapter<ConcertListItem, RecyclerView.ViewHolder>(DiffCallback) {
 
     companion object {
@@ -47,7 +61,10 @@ class ConcertAdapter(
             }
         }
 
-        override fun areContentsTheSame(oldItem: ConcertListItem, newItem: ConcertListItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: ConcertListItem,
+            newItem: ConcertListItem,
+        ): Boolean {
             return oldItem == newItem
         }
     }
@@ -95,27 +112,19 @@ class ConcertAdapter(
 
     class FeaturedViewHolder(
         private val binding: ItemConcertFeaturedBinding,
-        private val onItemClick: (Concert) -> Unit
+        private val onItemClick: (Concert) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ConcertListItem.Featured) {
             val concert = item.concert
             binding.tvFeaturedTitle.text = concert.title
-            binding.tvFeaturedLocation.text = "${concert.venue} · ${concert.city}"
+            binding.tvFeaturedLocation.text =
+                "${concert.venue}$LOCATION_SEPARATOR${concert.city}"
 
             val (dayMonth, year) = Formatters.dateParts(concert.date)
             binding.tvFeaturedDayMonth.text = dayMonth
             binding.tvFeaturedYear.text = year
 
-            val resId = binding.root.context.resources.getIdentifier(
-                concert.image,
-                "drawable",
-                binding.root.context.packageName
-            )
-            if (resId != 0) {
-                binding.ivFeaturedPoster.setImageResource(resId)
-            } else {
-                binding.ivFeaturedPoster.setImageResource(R.drawable.ic_poster_placeholder)
-            }
+            binding.ivFeaturedPoster.setPoster(concert.image)
 
             binding.root.setOnClickListener { onItemClick(concert) }
         }
@@ -123,40 +132,41 @@ class ConcertAdapter(
 
     class StandardViewHolder(
         private val binding: ItemConcertBinding,
-        private val onItemClick: (Concert) -> Unit
+        private val onItemClick: (Concert) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ConcertListItem.Standard) {
             val concert = item.concert
-            val context = binding.root.context
 
-            if (!item.highlightQuery.isNullOrBlank()) {
-                binding.tvConcertTitle.text = TextHighlighter.highlight(context, concert.title, item.highlightQuery)
-                val highlightedCity = TextHighlighter.highlight(context, concert.city, item.highlightQuery)
-                val locationSpannable = android.text.SpannableStringBuilder()
-                    .append(concert.venue)
-                    .append(" · ")
-                    .append(highlightedCity)
-                binding.tvConcertLocation.text = locationSpannable
-            } else {
-                binding.tvConcertTitle.text = concert.title
-                binding.tvConcertLocation.text = "${concert.venue} · ${concert.city}"
-            }
+            bindTitleAndLocation(item)
 
             binding.tvConcertDate.text = Formatters.dateList(concert.date)
             binding.tvChipPast.visibility = if (item.isPast) View.VISIBLE else View.GONE
 
-            val resId = context.resources.getIdentifier(
-                concert.image,
-                "drawable",
-                context.packageName
-            )
-            if (resId != 0) {
-                binding.ivConcertThumb.setImageResource(resId)
-            } else {
-                binding.ivConcertThumb.setImageResource(R.drawable.ic_poster_placeholder)
-            }
+            binding.ivConcertThumb.setPoster(concert.image)
 
             binding.root.setOnClickListener { onItemClick(concert) }
+        }
+
+        private fun bindTitleAndLocation(item: ConcertListItem.Standard) {
+            val concert = item.concert
+            val highlightQuery = item.highlightQuery
+
+            if (highlightQuery.isNullOrBlank()) {
+                binding.tvConcertTitle.text = concert.title
+                binding.tvConcertLocation.text =
+                    "${concert.venue}$LOCATION_SEPARATOR${concert.city}"
+                return
+            }
+
+            val context = binding.root.context
+            val highlightedTitle = TextHighlighter.highlight(context, concert.title, highlightQuery)
+            binding.tvConcertTitle.text = highlightedTitle
+            val highlightedCity = TextHighlighter.highlight(context, concert.city, highlightQuery)
+            val locationSpannable = SpannableStringBuilder()
+                .append(concert.venue)
+                .append(LOCATION_SEPARATOR)
+                .append(highlightedCity)
+            binding.tvConcertLocation.text = locationSpannable
         }
     }
 }

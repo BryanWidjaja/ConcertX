@@ -12,6 +12,9 @@ object PasswordHasher {
     private const val ITERATIONS = 100_000
     private const val KEY_LENGTH = 256
     private const val SALT_BYTES = 16
+    private const val BITS_PER_BYTE = 8
+    private const val HASH_PREFIX = "pbkdf2"
+    private const val HASH_PART_COUNT = 4
 
     fun hash(password: String): String {
         val random = SecureRandom()
@@ -20,30 +23,31 @@ object PasswordHasher {
 
         val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_LENGTH)
         val factory = SecretKeyFactory.getInstance(ALGORITHM)
-        val hash = factory.generateSecret(spec).encoded
+        val hashBytes = factory.generateSecret(spec).encoded
 
-        val saltB64 = Base64.encodeToString(salt, Base64.NO_WRAP)
-        val hashB64 = Base64.encodeToString(hash, Base64.NO_WRAP)
+        val encodedSalt = Base64.encodeToString(salt, Base64.NO_WRAP)
+        val encodedHash = Base64.encodeToString(hashBytes, Base64.NO_WRAP)
 
-        return "pbkdf2\$$ITERATIONS\$$saltB64\$$hashB64"
+        return "$HASH_PREFIX\$$ITERATIONS\$$encodedSalt\$$encodedHash"
     }
 
     fun verify(password: String, storedHash: String): Boolean {
         return try {
             val parts = storedHash.split("$")
-            if (parts.size != 4 || parts[0] != "pbkdf2") {
+            if (parts.size != HASH_PART_COUNT || parts[0] != HASH_PREFIX) {
                 return false
             }
             val iterations = parts[1].toInt()
             val salt = Base64.decode(parts[2], Base64.NO_WRAP)
             val expectedHash = Base64.decode(parts[3], Base64.NO_WRAP)
 
-            val spec = PBEKeySpec(password.toCharArray(), salt, iterations, expectedHash.size * 8)
+            val keyLength = expectedHash.size * BITS_PER_BYTE
+            val spec = PBEKeySpec(password.toCharArray(), salt, iterations, keyLength)
             val factory = SecretKeyFactory.getInstance(ALGORITHM)
             val testHash = factory.generateSecret(spec).encoded
 
             MessageDigest.isEqual(testHash, expectedHash)
-        } catch (e: Exception) {
+        } catch (error: Exception) {
             false
         }
     }
