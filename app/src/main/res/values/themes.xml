@@ -1,0 +1,88 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Variant 27: Dark Theme Only -->
+    <style name="Theme.ConcertX" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+
+        <!-- Brand and System Colors -->
+        <item name="colorPrimary">@color/cx_accent</item>
+        <item name="colorOnPrimary">@color/cx_on_accent</item>
+        <item name="colorPrimaryContainer">@color/cx_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/cx_on_accent_container</item>
+        <item name="colorSecondaryContainer">@color/cx_accent_container</item>
+        <item name="colorOnSecondaryContainer">@color/cx_on_accent_container</item>
+
+        <item name="colorSurface">@color/cx_surface</item>
+        <item name="colorOnSurface">@color/cx_on_surface</item>
+        <item name="colorSurfaceContainer">@color/cx_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/cx_surface_container_high</item>
+        <item name="colorOnSurfaceVariant">@color/cx_on_surface_variant</item>
+
+        <item name="colorOutline">@color/cx_outline</item>
+        <item name="colorOutlineVariant">@color/cx_outline_variant</item>
+
+        <item name="colorError">@color/cx_error</item>
+        <item name="colorOnError">@color/cx_on_error</item>
+
+        <!-- System Bars -->
+        <item name="android:windowBackground">@color/cx_surface</item>
+        <item name="android:statusBarColor">@color/cx_surface</item>
+        <item name="android:navigationBarColor">@color/cx_surface_container</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+
+        <!-- Default Typography -->
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+
+        <!-- Component Styles -->
+        <item name="bottomNavigationStyle">@style/Widget.ConcertX.BottomNavigationView</item>
+    </style>
+
+    <style name="Widget.ConcertX.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/cx_surface_container</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.ConcertX.BottomNavigationView.ActiveIndicator</item>
+        <item name="itemIconTint">@color/sel_nav_icon</item>
+        <item name="itemTextColor">@color/sel_nav_text</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.ConcertX.NavLabel.Active</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.ConcertX.NavLabel.Inactive</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemRippleColor">@color/cx_accent_ripple</item>
+        <item name="itemPaddingTop">10dp</item>
+        <item name="itemPaddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.ConcertX.BottomNavigationView.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/cx_accent_container</item>
+        <item name="android:width">64dp</item>
+        <item name="android:height">32dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.ConcertX.Pill</item>
+    </style>
+
+    <style name="TextAppearance.ConcertX.NavLabel.Active" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/cx_on_surface</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">500</item>
+    </style>
+
+    <style name="TextAppearance.ConcertX.NavLabel.Inactive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/cx_on_surface_variant</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">500</item>
+    </style>
+
+    <style name="Theme.ConcertX.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:background">@color/cx_surface_container</item>
+        <item name="colorSurface">@color/cx_surface_container</item>
+        <item name="colorOnSurface">@color/cx_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/cx_on_surface_variant</item>
+        <item name="colorPrimary">@color/cx_accent</item>
+    </style>
+</resources>

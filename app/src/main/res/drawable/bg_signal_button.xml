@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/corner_medium" />
+            <solid android:color="@color/cx_surface_container_high" />
+        </shape>
+    </item>
+    <item>
+        <ripple android:color="@color/cx_on_accent">
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/corner_medium" />
+                    <gradient
+                        android:angle="135"
+                        android:startColor="@color/cx_neon"
+                        android:endColor="@color/cx_mint"
+                        android:type="linear" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</selector>

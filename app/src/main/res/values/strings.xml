@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ConcertX</string>
+
+    <!-- Navigation Titles -->
+    <string name="title_login">Log in</string>
+    <string name="title_register">Create account</string>
+    <string name="title_otp">Verify code</string>
+    <string name="title_concerts">Concerts</string>
+    <string name="title_tickets">Your tickets</string>
+    <string name="title_profile">Profile</string>
+    <string name="title_search">Search</string>
+    <string name="title_detail">Concert details</string>
+
+    <!-- Section Headers -->
+    <string name="section_upcoming">Upcoming</string>
+    <string name="section_past">Past</string>
+    <string name="section_about">About</string>
+    <string name="chip_past">Past</string>
+
+    <!-- Buttons -->
+    <string name="btn_login">Log in</string>
+    <string name="btn_register">Create account</string>
+    <string name="btn_verify_code">Verify code</string>
+    <string name="btn_resend_code">Resend code</string>
+    <string name="btn_buy_tickets">Buy tickets</string>
+    <string name="btn_update_quantity">Update quantity</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_logout">Log out</string>
+    <string name="btn_retry">Retry</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_open_settings">Open settings</string>
+    <string name="btn_continue">Continue</string>
+
+    <!-- Form Labels and Hints -->
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="hint_code">Code</string>
+    <string name="hint_quantity">Quantity</string>
+    <string name="hint_search">Search concerts</string>
+    <string name="label_saved_quantity">Saved quantity</string>
+
+    <!-- Auth Links -->
+    <string name="link_register_prompt">Don\'t have an account?</string>
+    <string name="link_register_action">Register</string>
+    <string name="link_login_prompt">Already have an account?</string>
+    <string name="link_login_action">Login</string>
+
+    <!-- OTP Text -->
+    <string name="otp_instruction">Enter the 6-digit code we sent to your phone</string>
+    <string name="otp_expires_prefix">Code expires in </string>
+    <string name="otp_resend_prefix">Resend code in </string>
+
+    <!-- Stock and Meta -->
+    <string name="stock_left">%1$d left</string>
+    <string name="stock_sold_out">Sold out</string>
+    <string name="search_result_count">%1$d results for \"%2$s\"</string>
+    <string name="search_result_count_single">1 result for \"%1$s\"</string>
+    <string name="map_unavailable">Map unavailable</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tickets">Tickets</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_delete_title">Delete this transaction?</string>
+    <string name="dialog_delete_body">%1$d ticket(s) for %2$s will be removed and returned to stock.</string>
+    <string name="dialog_logout_title">Log out of ConcertX?</string>
+    <string name="dialog_logout_body">You will need your password and a new code to log in again.</string>
+    <string name="dialog_sms_permission_title">SMS permission needed</string>
+    <string name="dialog_sms_permission_body">Allow SMS in Settings so we can send your code.</string>
+    <string name="dialog_debug_code_title">Debug code</string>
+    <string name="dialog_debug_code_body">SMS failed. Use this code: %1$s</string>
+
+    <!-- Canonical Toast & Error Copy (PLAN.md Section 1) -->
+    <string name="err_username_empty">Please enter your username</string>
+    <string name="err_password_empty">Please enter your password</string>
+    <string name="err_login_invalid">Username or password is incorrect</string>
+    <string name="err_fields_empty">Please fill in all fields</string>
+    <string name="err_username_taken">That username is already taken</string>
+    <string name="err_password_short">Password must be at least 5 characters</string>
+    <string name="err_email_invalid">Enter a valid email address</string>
+    <string name="err_phone_invalid">Phone number must be 10 to 13 digits</string>
+    <string name="msg_register_success">Account created. Please log in</string>
+    <string name="err_otp_empty">Please enter the code</string>
+    <string name="err_otp_wrong">That code is incorrect</string>
+    <string name="err_otp_expired">That code has expired. Tap Resend code</string>
+    <string name="msg_otp_resent">New code sent</string>
+    <string name="err_resend_limit">Resend limit reached. Log in again</string>
+    <string name="err_qty_empty">Please enter a quantity</string>
+    <string name="err_qty_invalid">Quantity must be a number above 0</string>
+    <string name="err_qty_stock">Only %1$d tickets left</string>
+    <string name="msg_buy_success">Purchased %1$d ticket(s) for %2$s</string>
+    <string name="err_qty_stock_update">Only %1$d tickets available</string>
+    <string name="msg_update_success">Quantity updated</string>
+    <string name="msg_delete_success">Transaction deleted</string>
+    <string name="err_sms_permission">SMS permission is needed to send your code</string>
+    <string name="err_sms_failed">Couldn\'t send SMS. Check your SIM and try again</string>
+    <string name="empty_transactions">No tickets yet. Browse concerts on Home</string>
+    <string name="empty_search">No concerts found</string>
+    <string name="err_fetch_failed">Couldn\'t load concerts. Check your connection</string>
+    <string name="err_generic">Something went wrong. Try again</string>
+    <string name="empty_concerts_cache">No concerts yet. Open Home to load them</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_decrease_quantity">Decrease quantity</string>
+    <string name="cd_increase_quantity">Increase quantity</string>
+    <string name="cd_search_concerts">Search concerts</string>
+    <string name="cd_navigate_up">Navigate up</string>
+    <string name="cd_clear_search">Clear search</string>
+</resources>

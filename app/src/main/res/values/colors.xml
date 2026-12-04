@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Variant 27: Acid Signal Charcoal Theme Colors -->
+    <color name="cx_surface">#17191B</color>
+    <color name="cx_surface_container">#1F2225</color>
+    <color name="cx_surface_container_high">#2A2E31</color>
+    <color name="cx_on_surface">#ECEFEE</color>
+    <color name="cx_on_surface_variant">#A9B2AE</color>
+    <color name="cx_outline">#7E8984</color>
+    <color name="cx_outline_variant">#363C3E</color>
+    
+    <color name="cx_accent">#B9F21B</color>
+    <color name="cx_on_accent">#10201A</color>
+    <color name="cx_accent_container">#2E3B1F</color>
+    <color name="cx_on_accent_container">#DDF5B0</color>
+    
+    <color name="cx_error">#FF9FB0</color>
+    <color name="cx_on_error">#3A0D18</color>
+    <color name="cx_success">#7FE0B4</color>
+    
+    <color name="cx_neon">#B9F21B</color>
+    <color name="cx_on_neon">#10201A</color>
+    <color name="cx_mint">#42F5B9</color>
+    
+    <color name="cx_plate">#262C2D</color>
+    <color name="cx_plate_tint">#173A31</color>
+    <color name="cx_plate_edge">#4742F5B9</color>
+    <color name="cx_accent_ripple">#26B9F21B</color>
+
+    <color name="sys_toast">#E6E6E6</color>
+    <color name="sys_toast_text">#1F1F1F</color>
+    <color name="sys_dim">#7A000000</color>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/til_stepper"
+    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="@string/hint_quantity"
+    app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
+    app:boxCornerRadiusBottomStart="@dimen/corner_medium"
+    app:boxCornerRadiusTopEnd="@dimen/corner_medium"
+    app:boxCornerRadiusTopStart="@dimen/corner_medium"
+    app:boxStrokeColor="@color/cx_outline"
+    app:boxStrokeWidth="1dp"
+    app:boxStrokeWidthFocused="1.5dp"
+    app:endIconCheckable="false"
+    app:endIconContentDescription="@string/cd_increase_quantity"
+    app:endIconDrawable="@drawable/ic_add"
+    app:endIconMode="custom"
+    app:endIconTint="@color/cx_on_surface"
+    app:expandedHintEnabled="false"
+    app:hintTextColor="@color/cx_on_surface_variant"
+    app:startIconCheckable="false"
+    app:startIconContentDescription="@string/cd_decrease_quantity"
+    app:startIconDrawable="@drawable/ic_remove"
+    app:startIconTint="@color/cx_on_surface">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/et_quantity"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/field_height"
+        android:fontFamily="@font/jetbrains_mono"
+        android:gravity="center"
+        android:imeOptions="actionDone"
+        android:inputType="number"
+        android:maxLength="4"
+        android:singleLine="true"
+        android:textColor="@color/cx_on_surface"
+        android:textSize="16sp" />
+
+</com.google.android.material.textfield.TextInputLayout>
