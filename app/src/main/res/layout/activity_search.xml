@@ -3,10 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cx_surface"
     android:orientation="vertical">
 
-    <!-- Header with Back Button and Search Field (Frame 18) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -49,7 +47,8 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_search"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/field_height"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/field_height"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
@@ -63,6 +62,7 @@
 
     <TextView
         android:id="@+id/tv_search_count"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="@font/plus_jakarta_sans"

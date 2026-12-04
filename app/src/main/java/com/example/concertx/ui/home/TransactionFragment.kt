@@ -106,13 +106,14 @@ class TransactionFragment : Fragment() {
                 adapter.setRowError(item.transactionId, getString(R.string.err_qty_invalid))
             }
             is QuantityCheck.OverLimit -> {
-                adapter.setRowError(
-                    item.transactionId,
-                    getString(R.string.err_qty_stock_update, check.limit),
-                )
+                adapter.setRowError(item.transactionId, stockUpdateError(check.limit))
             }
             is QuantityCheck.Valid -> saveQuantity(item, check.quantity)
         }
+    }
+
+    private fun stockUpdateError(limit: Int): String {
+        return resources.getQuantityString(R.plurals.err_qty_stock_update, limit, limit)
     }
 
     private fun saveQuantity(item: TransactionItem, newQuantity: Int) {
@@ -132,10 +133,7 @@ class TransactionFragment : Fragment() {
                 loadTransactions()
             }
             is UpdateResult.TooMany -> {
-                adapter.setRowError(
-                    item.transactionId,
-                    getString(R.string.err_qty_stock_update, result.maxAllowed),
-                )
+                adapter.setRowError(item.transactionId, stockUpdateError(result.maxAllowed))
             }
             is UpdateResult.Error -> {
                 showToast(R.string.err_generic)
@@ -160,9 +158,16 @@ class TransactionFragment : Fragment() {
     }
 
     private fun handleDeleteTransaction(item: TransactionItem) {
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.Theme_ConcertX_Dialog)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dialog_delete_title)
-            .setMessage(getString(R.string.dialog_delete_body, item.quantity, item.title))
+            .setMessage(
+                resources.getQuantityString(
+                    R.plurals.dialog_delete_body,
+                    item.quantity,
+                    item.quantity,
+                    item.title,
+                ),
+            )
             .setPositiveButton(R.string.btn_delete) { _, _ ->
                 deleteTransaction(item)
             }

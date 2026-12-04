@@ -1,14 +1,18 @@
 package com.example.concertx.ui.search
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.R
@@ -18,7 +22,7 @@ import com.example.concertx.databinding.ActivitySearchBinding
 import com.example.concertx.ui.detail.ConcertDetailActivity
 import com.example.concertx.ui.home.ConcertAdapter
 import com.example.concertx.ui.home.ConcertListItem
-import com.example.concertx.util.Formatters
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,17 +40,16 @@ class SearchActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivitySearchBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         concertDao = ConcertDao(DatabaseHelper.getInstance(this))
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(0, systemBars.top, 0, systemBars.bottom)
-            insets
-        }
-
+        applyWindowInsets()
         setupRecyclerView()
         setupListeners()
 
@@ -56,6 +59,23 @@ class SearchActivity : AppCompatActivity() {
         binding.etSearch.post {
             val inputMethodManager = getSystemService(InputMethodManager::class.java)
             inputMethodManager?.showSoftInput(binding.etSearch, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun applyWindowInsets() {
+        val listBottomPadding = resources.getDimensionPixelSize(R.dimen.space_16)
+        val barsAndCutout = WindowInsetsCompat.Type.systemBars() or
+            WindowInsetsCompat.Type.displayCutout()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val bars = insets.getInsets(barsAndCutout)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+
+            binding.root.setPadding(bars.left, bars.top, bars.right, 0)
+            binding.rvSearchResults.updatePadding(
+                bottom = listBottomPadding + max(bars.bottom, keyboard.bottom),
+            )
+            insets
         }
     }
 
@@ -79,6 +99,10 @@ class SearchActivity : AppCompatActivity() {
             binding.etSearch.text?.clear()
         }
 
+        setupSearchWatcher()
+    }
+
+    private fun setupSearchWatcher() {
         binding.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(
                 text: CharSequence?,
@@ -128,11 +152,7 @@ class SearchActivity : AppCompatActivity() {
 
         val highlightQuery = trimmed.ifEmpty { null }
         val items = results.map { concert ->
-            ConcertListItem.Standard(
-                concert = concert,
-                isPast = Formatters.isPast(concert.date),
-                highlightQuery = highlightQuery,
-            )
+            ConcertListItem.Standard(concert = concert, highlightQuery = highlightQuery)
         }
         adapter.submitList(items)
     }
@@ -158,11 +178,12 @@ class SearchActivity : AppCompatActivity() {
         }
 
         binding.tvSearchCount.visibility = View.VISIBLE
-        binding.tvSearchCount.text = if (resultCount == 1) {
-            getString(R.string.search_result_count_single, trimmedQuery)
-        } else {
-            getString(R.string.search_result_count, resultCount, trimmedQuery)
-        }
+        binding.tvSearchCount.text = resources.getQuantityString(
+            R.plurals.search_result_count,
+            resultCount,
+            resultCount,
+            trimmedQuery,
+        )
     }
 
     override fun onResume() {

@@ -2,14 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cx_surface"
     android:orientation="vertical">
 
-    <!-- App Bar (Frame 16) -->
     <LinearLayout
         android:id="@+id/app_bar_profile"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_16"
@@ -18,6 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
             android:fontFamily="@font/plus_jakarta_sans"
             android:letterSpacing="-0.01"
             android:text="@string/title_profile"
@@ -37,7 +37,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- User Header (Avatar + Username) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -52,6 +51,7 @@
                     android:background="@drawable/bg_avatar"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center"
+                    android:importantForAccessibility="no"
                     android:textColor="@color/cx_on_accent_container"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -68,7 +68,6 @@
 
             </LinearLayout>
 
-            <!-- Info Rows -->
             <LinearLayout
                 android:id="@+id/row_email"
                 android:layout_width="match_parent"
@@ -191,7 +190,6 @@
 
             </LinearLayout>
 
-            <!-- Logout Button (Outlined Error Big) -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btn_logout"
                 android:layout_width="match_parent"

@@ -6,6 +6,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
+const val LOCATION_SEPARATOR = " · "
+
 object Formatters {
 
     private val indonesianLocale = Locale.forLanguageTag("id-ID")
@@ -22,6 +24,14 @@ object Formatters {
 
     fun price(price: Int): String {
         return "Rp " + numberFormat.format(price)
+    }
+
+    fun location(venue: String, city: String): String {
+        return String.format(Locale.ROOT, "%s%s%s", venue, LOCATION_SEPARATOR, city)
+    }
+
+    fun quantity(quantity: Int): String {
+        return String.format(Locale.ROOT, "%d", quantity)
     }
 
     fun dateList(dateText: String): String {
@@ -48,15 +58,6 @@ object Formatters {
             Pair(date.format(dayMonthFormatter), date.format(yearFormatter))
         } catch (error: DateTimeParseException) {
             Pair(dateText, "")
-        }
-    }
-
-    fun isPast(dateText: String): Boolean {
-        return try {
-            val date = LocalDate.parse(dateText.trim(), inputDateFormatter)
-            date.isBefore(LocalDate.now())
-        } catch (error: DateTimeParseException) {
-            false
         }
     }
 }

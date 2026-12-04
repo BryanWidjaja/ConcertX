@@ -1,11 +1,15 @@
 package com.example.concertx.ui.home
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
@@ -24,6 +28,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var transactionFragment: TransactionFragment
     private lateinit var profileFragment: ProfileFragment
     private var activeFragment: Fragment? = null
+    private lateinit var backCallback: OnBackPressedCallback
 
     companion object {
         private const val TAG_HOME = "tag_home"
@@ -47,6 +52,10 @@ class HomeActivity : AppCompatActivity() {
             return
         }
 
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -58,10 +67,19 @@ class HomeActivity : AppCompatActivity() {
 
     private fun setupWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.layoutHomeRoot) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val barTypes = WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout()
+            val bars = insets.getInsets(barTypes)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val isKeyboardVisible = keyboard.bottom > bars.bottom
+
+            val hostBottomPadding = if (isKeyboardVisible) keyboard.bottom else 0
+
             ViewCompat.dispatchApplyWindowInsets(binding.fragmentHost, insets)
-            binding.fragmentHost.setPadding(0, systemBars.top, 0, 0)
-            binding.bottomNav.setPadding(0, 0, 0, systemBars.bottom)
+            binding.fragmentHost.setPadding(bars.left, bars.top, bars.right, hostBottomPadding)
+            binding.bottomNav.setPadding(bars.left, 0, bars.right, bars.bottom)
+            binding.bottomNav.isVisible = !isKeyboardVisible
+            binding.bottomNavDivider.isVisible = !isKeyboardVisible
             insets
         }
     }
@@ -137,19 +155,16 @@ class HomeActivity : AppCompatActivity() {
         activeFragment?.let { transaction.hide(it) }
         transaction.show(target).commit()
         activeFragment = target
+        backCallback.isEnabled = target !== homeFragment
     }
 
     private fun setupBackPress() {
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+        backCallback = object : OnBackPressedCallback(activeFragment !== homeFragment) {
             override fun handleOnBackPressed() {
-                if (activeFragment !== homeFragment) {
-                    binding.bottomNav.selectedItemId = R.id.nav_home
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                }
+                binding.bottomNav.selectedItemId = R.id.nav_home
             }
-        })
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -2,7 +2,6 @@ package com.example.concertx.ui.home
 
 import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.DiffUtil
@@ -12,29 +11,26 @@ import com.example.concertx.R
 import com.example.concertx.data.model.Concert
 import com.example.concertx.databinding.ItemConcertBinding
 import com.example.concertx.databinding.ItemConcertFeaturedBinding
-import com.example.concertx.databinding.ItemSectionHeaderBinding
 import com.example.concertx.ui.components.SignalPlateDrawable
 import com.example.concertx.util.Formatters
+import com.example.concertx.util.LOCATION_SEPARATOR
 import com.example.concertx.util.TextHighlighter
 
-internal const val LOCATION_SEPARATOR = " · "
-private const val DRAWABLE_RESOURCE_TYPE = "drawable"
+private val POSTER_DRAWABLES = mapOf(
+    "lany" to R.drawable.lany,
+    "niki" to R.drawable.niki,
+    "tulus" to R.drawable.tulus,
+)
 
 internal fun ImageView.setPoster(imageName: String) {
-    val drawableId = resources.getIdentifier(imageName, DRAWABLE_RESOURCE_TYPE, context.packageName)
-    if (drawableId != 0) {
-        setImageResource(drawableId)
-    } else {
-        setImageResource(R.drawable.ic_poster_placeholder)
-    }
+    val drawableId = POSTER_DRAWABLES[imageName] ?: R.drawable.ic_poster_placeholder
+    setImageResource(drawableId)
 }
 
 sealed class ConcertListItem {
-    data class Header(val title: String) : ConcertListItem()
     data class Featured(val concert: Concert) : ConcertListItem()
     data class Standard(
         val concert: Concert,
-        val isPast: Boolean,
         val highlightQuery: String? = null,
     ) : ConcertListItem()
 }
@@ -44,7 +40,6 @@ class ConcertAdapter(
 ) : ListAdapter<ConcertListItem, RecyclerView.ViewHolder>(DiffCallback) {
 
     companion object {
-        private const val TYPE_HEADER = 0
         private const val TYPE_FEATURED = 1
         private const val TYPE_STANDARD = 2
     }
@@ -52,8 +47,6 @@ class ConcertAdapter(
     object DiffCallback : DiffUtil.ItemCallback<ConcertListItem>() {
         override fun areItemsTheSame(oldItem: ConcertListItem, newItem: ConcertListItem): Boolean {
             return when {
-                oldItem is ConcertListItem.Header && newItem is ConcertListItem.Header ->
-                    oldItem.title == newItem.title
                 oldItem is ConcertListItem.Featured && newItem is ConcertListItem.Featured ->
                     oldItem.concert.concertId == newItem.concert.concertId
                 oldItem is ConcertListItem.Standard && newItem is ConcertListItem.Standard ->
@@ -72,7 +65,6 @@ class ConcertAdapter(
 
     override fun getItemViewType(position: Int): Int {
         return when (getItem(position)) {
-            is ConcertListItem.Header -> TYPE_HEADER
             is ConcertListItem.Featured -> TYPE_FEATURED
             is ConcertListItem.Standard -> TYPE_STANDARD
         }
@@ -81,10 +73,6 @@ class ConcertAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            TYPE_HEADER -> {
-                val binding = ItemSectionHeaderBinding.inflate(inflater, parent, false)
-                HeaderViewHolder(binding)
-            }
             TYPE_FEATURED -> {
                 val binding = ItemConcertFeaturedBinding.inflate(inflater, parent, false)
                 FeaturedViewHolder(binding, onItemClick)
@@ -98,16 +86,8 @@ class ConcertAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
-            is ConcertListItem.Header -> (holder as HeaderViewHolder).bind(item)
             is ConcertListItem.Featured -> (holder as FeaturedViewHolder).bind(item)
             is ConcertListItem.Standard -> (holder as StandardViewHolder).bind(item)
-        }
-    }
-
-    class HeaderViewHolder(private val binding: ItemSectionHeaderBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ConcertListItem.Header) {
-            binding.tvSectionTitle.text = item.title
         }
     }
 
@@ -129,8 +109,7 @@ class ConcertAdapter(
         fun bind(item: ConcertListItem.Featured) {
             val concert = item.concert
             binding.tvFeaturedTitle.text = concert.title
-            binding.tvFeaturedLocation.text =
-                "${concert.venue}$LOCATION_SEPARATOR${concert.city}"
+            binding.tvFeaturedLocation.text = Formatters.location(concert.venue, concert.city)
 
             val (dayMonth, year) = Formatters.dateParts(concert.date)
             binding.tvFeaturedDayMonth.text = dayMonth
@@ -152,7 +131,6 @@ class ConcertAdapter(
             bindTitleAndLocation(item)
 
             binding.tvConcertDate.text = Formatters.dateList(concert.date)
-            binding.tvChipPast.visibility = if (item.isPast) View.VISIBLE else View.GONE
 
             binding.ivConcertThumb.setPoster(concert.image)
 
@@ -165,8 +143,7 @@ class ConcertAdapter(
 
             if (highlightQuery.isNullOrBlank()) {
                 binding.tvConcertTitle.text = concert.title
-                binding.tvConcertLocation.text =
-                    "${concert.venue}$LOCATION_SEPARATOR${concert.city}"
+                binding.tvConcertLocation.text = Formatters.location(concert.venue, concert.city)
                 return
             }
 

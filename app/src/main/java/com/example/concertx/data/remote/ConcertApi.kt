@@ -82,32 +82,19 @@ class ConcertApi(context: Context) {
 
     private fun parseItem(jsonObject: JSONObject): Concert? {
         return try {
-            val concertId = jsonObject.getInt("concertId")
-            val title = jsonObject.getString("title")
-            val artist = jsonObject.optString("artist", "")
-            val venue = jsonObject.getString("venue")
-            val city = jsonObject.getString("city")
-            val latitude = jsonObject.getDouble("latitude")
-            val longitude = jsonObject.getDouble("longitude")
-            val date = jsonObject.getString("date")
-            val price = jsonObject.getInt("price")
-            val stock = jsonObject.getInt("stock")
-            val image = jsonObject.getString("image")
-            val description = jsonObject.optString("description", "")
-
             Concert(
-                concertId = concertId,
-                title = title,
-                artist = artist,
-                venue = venue,
-                city = city,
-                latitude = latitude,
-                longitude = longitude,
-                date = date,
-                price = price,
-                stock = stock,
-                image = image,
-                description = description,
+                concertId = jsonObject.getInt("concertId"),
+                title = jsonObject.getString("title"),
+                artist = jsonObject.optString("artist", ""),
+                venue = jsonObject.getString("venue"),
+                city = jsonObject.getString("city"),
+                latitude = jsonObject.getDouble("latitude"),
+                longitude = jsonObject.getDouble("longitude"),
+                date = jsonObject.getString("date"),
+                price = jsonObject.getInt("price"),
+                stock = jsonObject.getInt("stock"),
+                image = jsonObject.getString("image"),
+                description = jsonObject.optString("description", ""),
             )
         } catch (error: JSONException) {
             Log.w(TAG, "Skipped concert item", error)

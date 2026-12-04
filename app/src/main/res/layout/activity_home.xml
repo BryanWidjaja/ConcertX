@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/layout_home_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/cx_surface">
+    android:layout_height="match_parent">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragment_host"

@@ -8,6 +8,8 @@ import android.text.style.ForegroundColorSpan
 import androidx.core.content.ContextCompat
 import com.example.concertx.R
 
+private const val SPAN_FLAGS = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+
 object TextHighlighter {
 
     fun highlight(context: Context, fullText: String, query: String?): CharSequence {
@@ -25,18 +27,8 @@ object TextHighlighter {
         var index = lowerFull.indexOf(lowerQuery)
         while (index >= 0) {
             val endIndex = index + lowerQuery.length
-            spannable.setSpan(
-                BackgroundColorSpan(backgroundColor),
-                index,
-                endIndex,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
-            )
-            spannable.setSpan(
-                ForegroundColorSpan(foregroundColor),
-                index,
-                endIndex,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
-            )
+            spannable.setSpan(BackgroundColorSpan(backgroundColor), index, endIndex, SPAN_FLAGS)
+            spannable.setSpan(ForegroundColorSpan(foregroundColor), index, endIndex, SPAN_FLAGS)
             index = lowerFull.indexOf(lowerQuery, endIndex)
         }
 

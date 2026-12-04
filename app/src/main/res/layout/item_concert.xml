@@ -3,9 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="horizontal"
     android:paddingStart="@dimen/space_16"
     android:paddingTop="@dimen/space_12"
@@ -65,22 +65,6 @@
                 android:fontFamily="@font/jetbrains_mono"
                 android:textColor="@color/cx_on_surface"
                 android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tv_chip_past"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="24dp"
-                android:layout_marginStart="@dimen/space_8"
-                android:background="@drawable/bg_chip"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:gravity="center"
-                android:paddingStart="@dimen/space_8"
-                android:paddingEnd="@dimen/space_8"
-                android:text="@string/chip_past"
-                android:textColor="@color/cx_on_surface_variant"
-                android:textSize="12sp"
-                android:visibility="gone" />
 
         </LinearLayout>
 

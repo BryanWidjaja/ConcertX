@@ -1,8 +1,6 @@
 package com.example.concertx.util
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FormattersTest {
@@ -40,26 +38,5 @@ class FormattersTest {
         val formatted = Formatters.dateList("soon")
 
         assertEquals("soon", formatted)
-    }
-
-    @Test
-    fun dateLongAgoIsPast() {
-        val isPast = Formatters.isPast("2000-01-01")
-
-        assertTrue(isPast)
-    }
-
-    @Test
-    fun dateFarAheadIsNotPast() {
-        val isPast = Formatters.isPast("2999-01-01")
-
-        assertFalse(isPast)
-    }
-
-    @Test
-    fun unparsableDateIsNotPast() {
-        val isPast = Formatters.isPast("soon")
-
-        assertFalse(isPast)
     }
 }

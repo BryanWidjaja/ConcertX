@@ -87,7 +87,7 @@ class ProfileFragment : Fragment() {
     }
 
     private fun showLogoutDialog() {
-        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.Theme_ConcertX_Dialog)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dialog_logout_title)
             .setMessage(R.string.dialog_logout_body)
             .setPositiveButton(R.string.btn_logout) { _, _ ->

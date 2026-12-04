@@ -1,7 +1,6 @@
 package com.example.concertx.ui.home
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
@@ -24,6 +23,7 @@ class TransactionAdapter(
 
     private val draftTexts = mutableMapOf<Long, String>()
     private val rowErrors = mutableMapOf<Long, String>()
+    private var recyclerView: RecyclerView? = null
 
     object DiffCallback : DiffUtil.ItemCallback<TransactionItem>() {
         override fun areItemsTheSame(oldItem: TransactionItem, newItem: TransactionItem): Boolean {
@@ -46,9 +46,26 @@ class TransactionAdapter(
         }
 
         val position = currentList.indexOfFirst { it.transactionId == transactionId }
-        if (position != -1) {
+        if (position == -1) {
+            return
+        }
+
+        val holder = recyclerView?.findViewHolderForAdapterPosition(position)
+        if (holder is TransactionViewHolder) {
+            holder.showError(error)
+        } else {
             notifyItemChanged(position)
         }
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        this.recyclerView = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        this.recyclerView = null
     }
 
     fun clearRowDraft(transactionId: Long) {
@@ -85,16 +102,14 @@ class TransactionAdapter(
 
         fun bind(item: TransactionItem) {
             binding.tvTrxTitle.text = item.title
-            binding.tvTrxLocation.text = "${item.venue}$LOCATION_SEPARATOR${item.city}"
+            binding.tvTrxLocation.text = Formatters.location(item.venue, item.city)
             binding.tvTrxDate.text = Formatters.dateList(item.date)
-
-            val isPast = Formatters.isPast(item.date)
-            binding.tvTrxChipPast.visibility = if (isPast) View.VISIBLE else View.GONE
 
             binding.ivTrxThumb.setPoster(item.image)
 
-            bindSavedPlate(item, isPast)
+            bindSavedPlate(item)
             bindStepper(item)
+            bindDescriptions(item)
 
             binding.btnUpdateQuantity.setOnClickListener {
                 onUpdateClick(item, stepperBinder.currentText())
@@ -103,6 +118,10 @@ class TransactionAdapter(
             binding.btnDelete.setOnClickListener {
                 onDeleteClick(item)
             }
+        }
+
+        fun showError(error: String?) {
+            stepperLayout.error = error
         }
 
         private fun stackLargeFontLayout() {
@@ -122,33 +141,33 @@ class TransactionAdapter(
             )
         }
 
-        private fun bindSavedPlate(item: TransactionItem, isPast: Boolean) {
+        private fun bindSavedPlate(item: TransactionItem) {
+            val context = binding.root.context
+            val radius = context.resources.getDimension(R.dimen.corner_small)
+
+            binding.tvSavedValue.text = Formatters.quantity(item.quantity)
+            binding.layoutSavedPlate.background = SignalPlateDrawable.create(
+                context,
+                topStartRadius = radius,
+                bottomRadius = radius,
+            )
+            binding.tvSavedLabel.setTextColor(
+                ContextCompat.getColor(context, R.color.cx_on_surface),
+            )
+            binding.tvSavedValue.setTextColor(
+                ContextCompat.getColor(context, R.color.cx_neon),
+            )
+        }
+
+        private fun bindDescriptions(item: TransactionItem) {
             val context = binding.root.context
 
-            binding.tvSavedValue.text = item.quantity.toString()
-            if (isPast) {
-                binding.layoutSavedPlate.setBackgroundResource(R.drawable.bg_past_saved)
-                binding.tvSavedLabel.setTextColor(
-                    ContextCompat.getColor(context, R.color.cx_on_surface_variant),
-                )
-                binding.tvSavedValue.setTextColor(
-                    ContextCompat.getColor(context, R.color.cx_on_surface),
-                )
-            } else {
-                val radius = context.resources.getDimension(R.dimen.corner_small)
-
-                binding.layoutSavedPlate.background = SignalPlateDrawable.create(
-                    context,
-                    topStartRadius = radius,
-                    bottomRadius = radius,
-                )
-                binding.tvSavedLabel.setTextColor(
-                    ContextCompat.getColor(context, R.color.cx_on_surface),
-                )
-                binding.tvSavedValue.setTextColor(
-                    ContextCompat.getColor(context, R.color.cx_neon),
-                )
-            }
+            stepperLayout.editText?.contentDescription =
+                context.getString(R.string.cd_row_quantity, item.title)
+            binding.btnUpdateQuantity.contentDescription =
+                context.getString(R.string.cd_row_update, item.title)
+            binding.btnDelete.contentDescription =
+                context.getString(R.string.cd_row_delete, item.title)
         }
 
         private fun bindStepper(item: TransactionItem) {

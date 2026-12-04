@@ -3,6 +3,7 @@ package com.example.concertx.data.local.dao
 import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.sqlite.transaction
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.model.Concert
 
@@ -10,14 +11,10 @@ class ConcertDao(private val dbHelper: DatabaseHelper) {
 
     fun upsertAll(concerts: List<Concert>) {
         val db = dbHelper.writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for (concert in concerts) {
                 upsertConcert(db, concert)
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

@@ -16,7 +16,6 @@ import com.example.concertx.data.remote.ConcertApi
 import com.example.concertx.databinding.FragmentHomeBinding
 import com.example.concertx.ui.detail.ConcertDetailActivity
 import com.example.concertx.ui.search.SearchActivity
-import com.example.concertx.util.Formatters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,7 +130,7 @@ class HomeFragment : Fragment() {
 
     private fun displayConcerts(concerts: List<Concert>) {
         if (concerts.isEmpty()) {
-            showEmptyState(R.string.empty_concerts_cache)
+            showEmptyState(R.string.empty_home_concerts)
             return
         }
 
@@ -142,28 +141,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun buildListItems(concerts: List<Concert>): List<ConcertListItem> {
-        val (pastConcerts, upcomingConcerts) = concerts.partition { Formatters.isPast(it.date) }
-        val upcoming = upcomingConcerts.sortedBy { it.date }
-        val past = pastConcerts.sortedByDescending { it.date }
+        val featuredItem = ConcertListItem.Featured(concerts.first())
+        val standardItems = concerts.drop(1).map { concert -> ConcertListItem.Standard(concert) }
 
-        val items = mutableListOf<ConcertListItem>()
-
-        if (upcoming.isNotEmpty()) {
-            items.add(ConcertListItem.Header(getString(R.string.section_upcoming)))
-            items.add(ConcertListItem.Featured(upcoming.first()))
-            for (concert in upcoming.drop(1)) {
-                items.add(ConcertListItem.Standard(concert, isPast = false))
-            }
-        }
-
-        if (past.isNotEmpty()) {
-            items.add(ConcertListItem.Header(getString(R.string.section_past)))
-            for (concert in past) {
-                items.add(ConcertListItem.Standard(concert, isPast = true))
-            }
-        }
-
-        return items
+        return listOf(featuredItem) + standardItems
     }
 
     private fun showErrorState() {
