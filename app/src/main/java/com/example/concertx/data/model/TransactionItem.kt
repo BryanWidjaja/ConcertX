@@ -10,5 +10,4 @@ data class TransactionItem(
     val date: String,
     val image: String,
     val stock: Int = 0,
-    val price: Int = 0,
 )
