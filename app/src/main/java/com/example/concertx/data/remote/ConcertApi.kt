@@ -1,6 +1,7 @@
 package com.example.concertx.data.remote
 
 import android.content.Context
+import android.util.Log
 import com.android.volley.DefaultRetryPolicy
 import com.android.volley.Request
 import com.android.volley.RequestQueue
@@ -13,9 +14,22 @@ import org.json.JSONObject
 
 class ConcertApi(context: Context) {
 
-    private val requestQueue: RequestQueue = Volley.newRequestQueue(context.applicationContext)
+    private val requestQueue: RequestQueue = getRequestQueue(context)
 
     companion object {
+        private const val TAG = "ConcertApi"
+
+        @Volatile
+        private var sharedQueue: RequestQueue? = null
+
+        private fun getRequestQueue(context: Context): RequestQueue {
+            return sharedQueue ?: synchronized(this) {
+                sharedQueue ?: Volley.newRequestQueue(context.applicationContext).also {
+                    sharedQueue = it
+                }
+            }
+        }
+
         const val GIST_URL =
             "https://gist.githubusercontent.com/axelkrnwn/31139c9cfee4aca4acee3a36907a8c7e/raw/f4be1d6783d4331363e92b1bc450bf77259ea07c/concertx.json"
         const val REQUEST_TAG = "fetch_concerts_request"
@@ -32,12 +46,8 @@ class ConcertApi(context: Context) {
             GIST_URL,
             null,
             { response: JSONArray ->
-                try {
-                    val concerts = parseConcerts(response)
-                    onSuccess(concerts)
-                } catch (error: Exception) {
-                    onError(error)
-                }
+                val concerts = parseConcerts(response)
+                onSuccess(concerts)
             },
             { volleyError ->
                 onError(volleyError)
@@ -100,6 +110,7 @@ class ConcertApi(context: Context) {
                 description = description,
             )
         } catch (error: JSONException) {
+            Log.w(TAG, "Skipped concert item", error)
             null
         }
     }

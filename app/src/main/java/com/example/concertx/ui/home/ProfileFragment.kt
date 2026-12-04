@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.UserDao
@@ -16,6 +17,9 @@ import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.databinding.FragmentProfileBinding
 import com.example.concertx.ui.auth.LoginActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ProfileFragment : Fragment() {
 
@@ -49,18 +53,23 @@ class ProfileFragment : Fragment() {
 
     private fun populateUserProfile() {
         val userId = sessionManager.current()
-        val user = if (userId != -1L) userDao.findById(userId) else null
 
-        if (user == null) {
-            sessionManager.clear()
-            openLogin()
-            return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = withContext(Dispatchers.IO) {
+                if (userId != -1L) userDao.findById(userId) else null
+            }
+
+            if (user == null) {
+                sessionManager.clear()
+                openLogin()
+                return@launch
+            }
+
+            binding.tvAvatarInitial.text = user.username.trim().take(1).uppercase()
+            binding.tvProfileUsername.text = user.username
+            binding.tvProfileEmail.text = user.email
+            binding.tvProfilePhone.text = user.phoneNumber
         }
-
-        binding.tvAvatarInitial.text = user.username.trim().take(1).uppercase()
-        binding.tvProfileUsername.text = user.username
-        binding.tvProfileEmail.text = user.email
-        binding.tvProfilePhone.text = user.phoneNumber
     }
 
     private fun openLogin() {

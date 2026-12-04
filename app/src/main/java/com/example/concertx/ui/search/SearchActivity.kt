@@ -19,9 +19,11 @@ import com.example.concertx.ui.detail.ConcertDetailActivity
 import com.example.concertx.ui.home.ConcertAdapter
 import com.example.concertx.ui.home.ConcertListItem
 import com.example.concertx.util.Formatters
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SEARCH_DEBOUNCE_MILLIS = 250L
 
@@ -48,7 +50,7 @@ class SearchActivity : AppCompatActivity() {
         setupRecyclerView()
         setupListeners()
 
-        performSearch("")
+        searchNow("")
 
         binding.etSearch.requestFocus()
         binding.etSearch.post {
@@ -88,8 +90,8 @@ class SearchActivity : AppCompatActivity() {
             override fun onTextChanged(
                 text: CharSequence?,
                 start: Int,
+                before: Int,
                 count: Int,
-                after: Int,
             ) = Unit
 
             override fun afterTextChanged(editable: Editable?) {
@@ -103,12 +105,19 @@ class SearchActivity : AppCompatActivity() {
         })
     }
 
-    private fun performSearch(query: String) {
+    private fun searchNow(query: String) {
+        searchJob?.cancel()
+        searchJob = lifecycleScope.launch {
+            performSearch(query)
+        }
+    }
+
+    private suspend fun performSearch(query: String) {
         val trimmed = query.trim()
-        val results = concertDao.search(trimmed)
+        val results = withContext(Dispatchers.IO) { concertDao.search(trimmed) }
 
         if (results.isEmpty()) {
-            showEmptyState()
+            showEmptyState(trimmed)
             return
         }
 
@@ -117,22 +126,27 @@ class SearchActivity : AppCompatActivity() {
 
         showResultCount(trimmed, results.size)
 
+        val highlightQuery = trimmed.ifEmpty { null }
         val items = results.map { concert ->
             ConcertListItem.Standard(
                 concert = concert,
                 isPast = Formatters.isPast(concert.date),
-                highlightQuery = if (trimmed.isEmpty()) null else trimmed,
+                highlightQuery = highlightQuery,
             )
         }
         adapter.submitList(items)
     }
 
-    private fun showEmptyState() {
+    private fun showEmptyState(trimmedQuery: String) {
+        val isQueryEmpty = trimmedQuery.isEmpty()
+        val iconId = if (isQueryEmpty) R.drawable.ic_cloud_off else R.drawable.ic_search_off
+        val messageId = if (isQueryEmpty) R.string.empty_concerts_cache else R.string.empty_search
+
         binding.rvSearchResults.visibility = View.GONE
         binding.tvSearchCount.visibility = View.GONE
         binding.emptyStateSearch.root.visibility = View.VISIBLE
-        binding.emptyStateSearch.ivEmptyIcon.setImageResource(R.drawable.ic_search_off)
-        binding.emptyStateSearch.tvEmptyMessage.setText(R.string.empty_search)
+        binding.emptyStateSearch.ivEmptyIcon.setImageResource(iconId)
+        binding.emptyStateSearch.tvEmptyMessage.setText(messageId)
         binding.emptyStateSearch.btnEmptyAction.visibility = View.GONE
         adapter.submitList(emptyList())
     }
@@ -154,6 +168,6 @@ class SearchActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         val currentQuery = binding.etSearch.text?.toString() ?: ""
-        performSearch(currentQuery)
+        searchNow(currentQuery)
     }
 }
