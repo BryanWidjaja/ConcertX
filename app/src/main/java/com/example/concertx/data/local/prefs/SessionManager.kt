@@ -2,6 +2,7 @@ package com.example.concertx.data.local.prefs
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.example.concertx.data.local.dao.UserDao
 
 class SessionManager(context: Context) {
@@ -17,7 +18,7 @@ class SessionManager(context: Context) {
     }
 
     fun start(userId: Long) {
-        prefs.edit().putLong(KEY_USER_ID, userId).apply()
+        prefs.edit { putLong(KEY_USER_ID, userId) }
     }
 
     fun current(): Long {
@@ -25,7 +26,7 @@ class SessionManager(context: Context) {
     }
 
     fun clear() {
-        prefs.edit().remove(KEY_USER_ID).apply()
+        prefs.edit { remove(KEY_USER_ID) }
     }
 
     fun isValid(userDao: UserDao): Boolean {

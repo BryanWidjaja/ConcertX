@@ -2,6 +2,7 @@ package com.example.concertx.data.local.prefs
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import java.security.SecureRandom
 import java.util.Locale
 
@@ -20,44 +21,48 @@ class OtpManager(context: Context) {
         private const val KEY_SENT_AT = "sentAtMillis"
         private const val KEY_RESEND_COUNT = "resendCount"
         private const val KEY_LAST_SENT_AT = "lastSentAtMillis"
+        private const val KEY_VERIFY_ATTEMPTS = "verifyAttempts"
         private const val MILLIS_PER_SECOND = 1000
         private const val CODE_UPPER_BOUND = 1_000_000
 
         const val EXPIRY_DURATION_MS = 180_000L
         const val COOLDOWN_DURATION_MS = 30_000L
         const val MAX_RESENDS = 3
+        const val MAX_VERIFY_ATTEMPTS = 5
     }
 
     fun issue(userId: Long): String {
         val code = generateCode()
         val now = System.currentTimeMillis()
-        prefs.edit()
-            .putLong(KEY_USER_ID, userId)
-            .putString(KEY_CODE, code)
-            .putLong(KEY_SENT_AT, now)
-            .putLong(KEY_LAST_SENT_AT, now)
-            .putInt(KEY_RESEND_COUNT, 0)
-            .apply()
-        return code
-    }
-
-    fun resend(userId: Long): String? {
-        val resendCount = getResendCount()
-        if (resendCount >= MAX_RESENDS) {
-            return null
+        prefs.edit {
+            putLong(KEY_USER_ID, userId)
+            putString(KEY_CODE, code)
+            putLong(KEY_SENT_AT, now)
+            putLong(KEY_LAST_SENT_AT, now)
+            putInt(KEY_RESEND_COUNT, 0)
+            putInt(KEY_VERIFY_ATTEMPTS, 0)
         }
-
-        val code = generateCode()
-        val now = System.currentTimeMillis()
-        prefs.edit()
-            .putLong(KEY_USER_ID, userId)
-            .putString(KEY_CODE, code)
-            .putLong(KEY_SENT_AT, now)
-            .putLong(KEY_LAST_SENT_AT, now)
-            .putInt(KEY_RESEND_COUNT, resendCount + 1)
-            .apply()
         return code
     }
+
+    fun commitResend(code: String) {
+        val now = System.currentTimeMillis()
+        prefs.edit {
+            putString(KEY_CODE, code)
+            putLong(KEY_SENT_AT, now)
+            putLong(KEY_LAST_SENT_AT, now)
+            putInt(KEY_RESEND_COUNT, getResendCount() + 1)
+            putInt(KEY_VERIFY_ATTEMPTS, 0)
+        }
+    }
+
+    fun recordWrongAttempt() {
+        prefs.edit { putInt(KEY_VERIFY_ATTEMPTS, getVerifyAttempts() + 1) }
+    }
+
+    fun hasAttemptsLeft(): Boolean = getVerifyAttempts() < MAX_VERIFY_ATTEMPTS
+
+    fun hasResendsLeft(): Boolean = getResendCount() < MAX_RESENDS
 
     fun getUserId(): Long = prefs.getLong(KEY_USER_ID, -1L)
 
@@ -68,6 +73,8 @@ class OtpManager(context: Context) {
     fun getLastSentAtMillis(): Long = prefs.getLong(KEY_LAST_SENT_AT, 0L)
 
     fun getResendCount(): Int = prefs.getInt(KEY_RESEND_COUNT, 0)
+
+    private fun getVerifyAttempts(): Int = prefs.getInt(KEY_VERIFY_ATTEMPTS, 0)
 
     fun hasActiveState(): Boolean {
         return getUserId() != -1L && !getCode().isNullOrEmpty()
@@ -101,10 +108,10 @@ class OtpManager(context: Context) {
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
-    private fun generateCode(): String {
+    fun generateCode(): String {
         val number = random.nextInt(CODE_UPPER_BOUND)
         return String.format(Locale.ROOT, "%06d", number)
     }

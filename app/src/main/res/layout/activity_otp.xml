@@ -2,14 +2,14 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/cx_surface">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/app_bar_otp"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="64dp"
         android:orientation="horizontal"
         android:paddingStart="4dp"
         android:paddingEnd="@dimen/space_16"
@@ -81,13 +81,14 @@
                     android:autofillHints="smsOTPCode"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
-                    android:layout_height="64dp"
+                    android:layout_height="wrap_content"
                     android:fontFamily="@font/jetbrains_mono"
                     android:gravity="center"
                     android:imeOptions="actionDone"
                     android:inputType="number"
                     android:letterSpacing="0.25"
                     android:maxLength="6"
+                    android:minHeight="64dp"
                     android:singleLine="true"
                     android:textColor="@color/cx_on_surface"
                     android:textSize="26sp" />
@@ -110,7 +111,7 @@
                 android:layout_marginTop="@dimen/space_16"
                 android:clickable="true"
                 android:drawablePadding="@dimen/space_8"
-                android:drawableStart="@drawable/ic_timer"
+                app:drawableStartCompat="@drawable/ic_timer"
                 android:focusable="true"
                 android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center_vertical"

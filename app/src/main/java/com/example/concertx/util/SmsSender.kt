@@ -37,7 +37,12 @@ object SmsSender {
     }
 
     fun hasTelephony(context: Context): Boolean {
-        return context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)
+        val feature = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PackageManager.FEATURE_TELEPHONY_MESSAGING
+        } else {
+            PackageManager.FEATURE_TELEPHONY
+        }
+        return context.packageManager.hasSystemFeature(feature)
     }
 
     fun sendOtp(

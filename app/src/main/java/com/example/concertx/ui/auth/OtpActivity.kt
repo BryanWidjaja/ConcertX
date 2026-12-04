@@ -2,15 +2,18 @@ package com.example.concertx.ui.auth
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.concertx.BuildConfig
@@ -23,7 +26,6 @@ import com.example.concertx.databinding.ActivityOtpBinding
 import com.example.concertx.ui.home.HomeActivity
 import com.example.concertx.util.SmsResult
 import com.example.concertx.util.SmsSender
-import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +34,7 @@ import kotlinx.coroutines.withContext
 
 private const val TICKER_INTERVAL_MILLIS = 1000L
 private const val SECONDS_PER_MINUTE = 60
+private const val DISABLED_ALPHA = 0.5f
 
 class OtpActivity : AppCompatActivity() {
 
@@ -54,6 +57,10 @@ class OtpActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivityOtpBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -68,7 +75,6 @@ class OtpActivity : AppCompatActivity() {
 
         setupInsets()
         setupListeners()
-        setupBackHandler()
     }
 
     override fun onStart() {
@@ -81,40 +87,35 @@ class OtpActivity : AppCompatActivity() {
         stopTicker()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        if (isFinishing && !isVerifying) {
+            otpManager.clear()
+        }
+    }
+
     private fun setupInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.appBarOtp.setPadding(
-                binding.appBarOtp.paddingLeft,
-                systemBars.top,
-                binding.appBarOtp.paddingRight,
-                binding.appBarOtp.paddingBottom,
-            )
-            binding.layoutDockOtp.setPadding(
-                binding.layoutDockOtp.paddingLeft,
-                binding.layoutDockOtp.paddingTop,
-                binding.layoutDockOtp.paddingRight,
-                systemBars.bottom.coerceAtLeast(binding.layoutDockOtp.paddingBottom),
+        val dockBottomPadding = binding.layoutDockOtp.paddingBottom
+        val barTypes = WindowInsetsCompat.Type.systemBars() or
+            WindowInsetsCompat.Type.displayCutout()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(barTypes)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            root.updatePadding(left = bars.left, right = bars.right)
+            binding.appBarOtp.updatePadding(top = bars.top)
+            binding.layoutDockOtp.updatePadding(
+                bottom = maxOf(bars.bottom, keyboard.bottom, dockBottomPadding),
             )
             insets
         }
     }
 
-    private fun setupBackHandler() {
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                otpManager.clear()
-                finish()
-            }
-        })
-
+    private fun setupListeners() {
         binding.btnBackOtp.setOnClickListener {
-            otpManager.clear()
             finish()
         }
-    }
 
-    private fun setupListeners() {
         binding.btnVerifyCode.setOnClickListener {
             handleVerify()
         }
@@ -148,6 +149,20 @@ class OtpActivity : AppCompatActivity() {
         return String.format(Locale.ROOT, "%d:%02d", minutes, seconds)
     }
 
+    private fun expiredMessageId(): Int {
+        if (otpManager.hasResendsLeft()) {
+            return R.string.err_otp_expired
+        }
+        return R.string.err_resend_limit
+    }
+
+    private fun attemptsMessageId(): Int {
+        if (otpManager.hasResendsLeft()) {
+            return R.string.err_otp_attempts
+        }
+        return R.string.err_resend_limit
+    }
+
     private fun updateCountdowns() {
         updateExpiryCountdown()
         updateResendCountdown()
@@ -157,38 +172,36 @@ class OtpActivity : AppCompatActivity() {
         val remainingExpirySeconds = otpManager.remainingExpirySeconds()
 
         if (remainingExpirySeconds > 0) {
-            val countdown = formatCountdown(remainingExpirySeconds)
-            binding.tvOtpExpiry.text = getString(R.string.otp_expires_prefix) + countdown
+            val countdownText = formatCountdown(remainingExpirySeconds)
+            binding.tvOtpExpiry.text = getString(R.string.otp_expires_in, countdownText)
             binding.tvOtpExpiry.setTextColor(
                 ContextCompat.getColor(this, R.color.cx_on_surface_variant),
             )
         } else {
-            binding.tvOtpExpiry.text = getString(R.string.err_otp_expired)
+            binding.tvOtpExpiry.text = getString(expiredMessageId())
             binding.tvOtpExpiry.setTextColor(ContextCompat.getColor(this, R.color.cx_error))
         }
     }
 
     private fun updateResendCountdown() {
         val remainingCooldownSeconds = otpManager.remainingCooldownSeconds()
-        val resendCount = otpManager.getResendCount()
 
         if (remainingCooldownSeconds > 0) {
-            val countdown = formatCountdown(remainingCooldownSeconds)
-            binding.tvResendText.text = getString(R.string.otp_resend_prefix) + countdown
-            applyResendColor(R.color.cx_on_surface_variant)
+            val countdownText = formatCountdown(remainingCooldownSeconds)
+            binding.tvResendText.text = getString(R.string.otp_resend_in, countdownText)
+            applyResendState(false)
             return
         }
 
         binding.tvResendText.text = getString(R.string.btn_resend_code)
-        if (resendCount >= OtpManager.MAX_RESENDS) {
-            applyResendColor(R.color.cx_on_surface_variant)
-        } else {
-            applyResendColor(R.color.cx_accent)
-        }
+        applyResendState(otpManager.hasResendsLeft())
     }
 
-    private fun applyResendColor(colorId: Int) {
+    private fun applyResendState(isActionEnabled: Boolean) {
+        val colorId = if (isActionEnabled) R.color.cx_accent else R.color.cx_on_surface_variant
         val color = ContextCompat.getColor(this, colorId)
+        binding.tvResendText.isEnabled = isActionEnabled
+        binding.tvResendText.alpha = if (isActionEnabled) 1f else DISABLED_ALPHA
         binding.tvResendText.setTextColor(color)
         TextViewCompat.setCompoundDrawableTintList(
             binding.tvResendText,
@@ -201,27 +214,39 @@ class OtpActivity : AppCompatActivity() {
             return
         }
 
-        val enteredCode = binding.etOtpCode.text?.toString()?.trim() ?: ""
-        val storedCode = otpManager.getCode() ?: ""
+        if (!otpManager.hasAttemptsLeft()) {
+            showToast(attemptsMessageId())
+            return
+        }
 
+        val enteredCode = binding.etOtpCode.text?.toString()?.trim() ?: ""
         if (enteredCode.isEmpty()) {
             showToast(R.string.err_otp_empty)
             return
         }
 
-        if (enteredCode != storedCode) {
-            showToast(R.string.err_otp_wrong)
+        if (enteredCode != otpManager.getCode()) {
+            otpManager.recordWrongAttempt()
+            val messageId = if (otpManager.hasAttemptsLeft()) {
+                R.string.err_otp_wrong
+            } else {
+                attemptsMessageId()
+            }
+            showToast(messageId)
             return
         }
 
         if (otpManager.isExpired()) {
-            showToast(R.string.err_otp_expired)
+            showToast(expiredMessageId())
             return
         }
 
+        completeVerification()
+    }
+
+    private fun completeVerification() {
         isVerifying = true
-        val userId = otpManager.getUserId()
-        sessionManager.start(userId)
+        sessionManager.start(otpManager.getUserId())
         otpManager.clear()
 
         val intent = Intent(this, HomeActivity::class.java).apply {
@@ -240,7 +265,7 @@ class OtpActivity : AppCompatActivity() {
             return
         }
 
-        if (otpManager.getResendCount() >= OtpManager.MAX_RESENDS) {
+        if (!otpManager.hasResendsLeft()) {
             showToast(R.string.err_resend_limit)
             return
         }
@@ -249,26 +274,21 @@ class OtpActivity : AppCompatActivity() {
         val userId = otpManager.getUserId()
         lifecycleScope.launch(Dispatchers.IO) {
             val user = userDao.findById(userId)
-            if (user == null) {
-                withContext(Dispatchers.Main) {
+
+            withContext(Dispatchers.Main) {
+                if (user == null) {
                     isResending = false
                     showToast(R.string.err_generic)
-                }
-                return@launch
-            }
-
-            val newCode = otpManager.resend(userId)
-            withContext(Dispatchers.Main) {
-                if (newCode == null) {
-                    isResending = false
                 } else {
-                    sendResendCode(user.phoneNumber, newCode)
+                    sendResendCode(user.phoneNumber)
                 }
             }
         }
     }
 
-    private fun sendResendCode(phoneNumber: String, newCode: String) {
+    private fun sendResendCode(phoneNumber: String) {
+        val newCode = otpManager.generateCode()
+
         SmsSender.sendOtp(this, phoneNumber, newCode) { result ->
             isResending = false
             if (!isDestroyed) {
@@ -278,31 +298,36 @@ class OtpActivity : AppCompatActivity() {
     }
 
     private fun showResendResult(result: SmsResult, newCode: String) {
-        if (result == SmsResult.SENT) {
-            showResent()
-            return
-        }
-
         if (result == SmsResult.NO_PERMISSION) {
             showToast(R.string.err_sms_permission)
             return
         }
 
-        if (!BuildConfig.DEBUG) {
+        if (result != SmsResult.SENT && !BuildConfig.DEBUG) {
             showToast(R.string.err_sms_failed)
             return
         }
 
-        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
-            .setTitle(R.string.dialog_debug_code_title)
-            .setMessage(getString(R.string.dialog_debug_code_body, newCode))
-            .setPositiveButton(R.string.btn_continue, null)
-            .show()
-        showResent()
-    }
+        otpManager.commitResend(newCode)
+        if (BuildConfig.DEBUG) {
+            showDebugCodeDialog(result, newCode)
+        }
 
-    private fun showResent() {
         showToast(R.string.msg_otp_resent)
         updateCountdowns()
+    }
+
+    private fun showDebugCodeDialog(result: SmsResult, code: String) {
+        val bodyId = if (result == SmsResult.SENT) {
+            R.string.dialog_debug_code_sent_body
+        } else {
+            R.string.dialog_debug_code_body
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_debug_code_title)
+            .setMessage(getString(bodyId, code))
+            .setPositiveButton(R.string.btn_continue, null)
+            .show()
     }
 }

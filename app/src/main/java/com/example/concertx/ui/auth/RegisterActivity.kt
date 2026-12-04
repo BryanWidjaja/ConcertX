@@ -1,17 +1,22 @@
 package com.example.concertx.ui.auth
 
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.UserDao
 import com.example.concertx.databinding.ActivityRegisterBinding
 import com.example.concertx.util.PasswordHasher
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +35,10 @@ class RegisterActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -41,14 +50,23 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun setupInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.layoutRegTopBand.setPadding(
-                binding.layoutRegTopBand.paddingLeft,
-                systemBars.top,
-                binding.layoutRegTopBand.paddingRight,
-                binding.layoutRegTopBand.paddingBottom,
+        val sidePadding = resources.getDimensionPixelSize(R.dimen.space_16)
+        val barTypes = WindowInsetsCompat.Type.systemBars() or
+            WindowInsetsCompat.Type.displayCutout()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(barTypes)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.layoutRegTopBand.updatePadding(
+                left = sidePadding + bars.left,
+                top = bars.top,
+                right = sidePadding + bars.right,
             )
+            binding.layoutRegForm.updatePadding(
+                left = sidePadding + bars.left,
+                right = sidePadding + bars.right,
+            )
+            root.updatePadding(bottom = max(bars.bottom, keyboard.bottom))
             insets
         }
     }
@@ -87,7 +105,15 @@ class RegisterActivity : AppCompatActivity() {
 
         isSubmitting = true
         binding.btnRegister.isEnabled = false
+        submitRegistration(username, password, email, phone)
+    }
 
+    private fun submitRegistration(
+        username: String,
+        password: String,
+        email: String,
+        phone: String,
+    ) {
         lifecycleScope.launch(Dispatchers.IO) {
             val errorMessageId = findRegisterError(username, password, email, phone)
             if (errorMessageId != null) {

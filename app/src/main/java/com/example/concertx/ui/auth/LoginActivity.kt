@@ -3,6 +3,7 @@ package com.example.concertx.ui.auth
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
@@ -12,11 +13,15 @@ import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.example.concertx.BuildConfig
 import com.example.concertx.R
@@ -30,13 +35,16 @@ import com.example.concertx.ui.home.HomeActivity
 import com.example.concertx.util.PasswordHasher
 import com.example.concertx.util.SmsResult
 import com.example.concertx.util.SmsSender
-import com.google.android.material.R as MaterialR
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val PACKAGE_URI_SCHEME = "package"
+private const val STATE_PENDING_USERNAME = "pending_username"
+private const val LOGIN_PREFS_NAME = "login_prefs"
+private const val KEY_HAS_DENIED_SMS = "has_denied_sms"
 private const val LINK_SEPARATOR = " "
 
 fun buildLinkText(context: Context, promptId: Int, actionId: Int): CharSequence {
@@ -70,7 +78,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var otpManager: OtpManager
 
-    private var pendingUser: User? = null
+    private var pendingUsername: String? = null
     private var isSubmitting = false
 
     private val smsPermissionLauncher =
@@ -85,34 +93,81 @@ class LoginActivity : AppCompatActivity() {
         otpManager = OtpManager(this)
 
         if (sessionManager.isValid(userDao)) {
-            val intent = Intent(this, HomeActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            }
-            startActivity(intent)
-            finish()
+            openHome()
             super.onCreate(savedInstanceState)
             return
         }
 
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        pendingUsername = savedInstanceState?.getString(STATE_PENDING_USERNAME)
+        if (pendingUsername != null) {
+            isSubmitting = true
+            binding.btnLogin.isEnabled = false
+        }
 
         setupInsets()
         setupListeners()
     }
 
+    private fun openHome() {
+        val intent = Intent(this, HomeActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
+        finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_USERNAME, pendingUsername)
+    }
+
     private fun handleSmsPermissionResult(isGranted: Boolean) {
+        val username = pendingUsername
+        pendingUsername = null
+        val loginPrefs = getSharedPreferences(LOGIN_PREFS_NAME, Context.MODE_PRIVATE)
+
         if (isGranted) {
-            pendingUser?.let { proceedToSendOtp(it) }
+            loginPrefs.edit { remove(KEY_HAS_DENIED_SMS) }
+            if (username == null) {
+                finishSubmitting()
+            } else {
+                resumeLogin(username)
+            }
             return
         }
 
         finishSubmitting()
-        if (!shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
+        val isRationaleHidden = !shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)
+        val hasDeniedBefore = loginPrefs.getBoolean(KEY_HAS_DENIED_SMS, false)
+        loginPrefs.edit { putBoolean(KEY_HAS_DENIED_SMS, true) }
+
+        if (isRationaleHidden && hasDeniedBefore) {
             showPermanentlyDeniedDialog()
         } else {
             showToast(R.string.err_sms_permission)
+        }
+    }
+
+    private fun resumeLogin(username: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val user = userDao.findByUsername(username)
+
+            withContext(Dispatchers.Main) {
+                if (user == null) {
+                    finishSubmitting()
+                    showToast(R.string.err_generic)
+                } else {
+                    proceedToSendOtp(user)
+                }
+            }
         }
     }
 
@@ -121,14 +176,23 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setupInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.layoutTopBand.setPadding(
-                binding.layoutTopBand.paddingLeft,
-                systemBars.top,
-                binding.layoutTopBand.paddingRight,
-                binding.layoutTopBand.paddingBottom,
+        val sidePadding = resources.getDimensionPixelSize(R.dimen.space_16)
+        val barTypes = WindowInsetsCompat.Type.systemBars() or
+            WindowInsetsCompat.Type.displayCutout()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(barTypes)
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.layoutTopBand.updatePadding(
+                left = sidePadding + bars.left,
+                top = bars.top,
+                right = sidePadding + bars.right,
             )
+            binding.layoutForm.updatePadding(
+                left = sidePadding + bars.left,
+                right = sidePadding + bars.right,
+            )
+            root.updatePadding(bottom = max(bars.bottom, keyboard.bottom))
             insets
         }
     }
@@ -169,7 +233,10 @@ class LoginActivity : AppCompatActivity() {
 
         isSubmitting = true
         binding.btnLogin.isEnabled = false
+        verifyCredentials(username, password)
+    }
 
+    private fun verifyCredentials(username: String, password: String) {
         lifecycleScope.launch(Dispatchers.IO) {
             val user = userDao.findByUsername(username)
             val isValid = user != null && PasswordHasher.verify(password, user.passwordHash)
@@ -181,7 +248,6 @@ class LoginActivity : AppCompatActivity() {
                     return@withContext
                 }
 
-                pendingUser = user
                 requestOtpForUser(user)
             }
         }
@@ -191,6 +257,7 @@ class LoginActivity : AppCompatActivity() {
         if (SmsSender.hasPermission(this)) {
             proceedToSendOtp(user)
         } else {
+            pendingUsername = user.username
             smsPermissionLauncher.launch(Manifest.permission.SEND_SMS)
         }
     }
@@ -211,12 +278,6 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun handleSmsResult(result: SmsResult, code: String) {
-        if (result == SmsResult.SENT) {
-            finishSubmitting()
-            navigateToOtp()
-            return
-        }
-
         if (result == SmsResult.NO_PERMISSION) {
             otpManager.clear()
             finishSubmitting()
@@ -225,18 +286,31 @@ class LoginActivity : AppCompatActivity() {
         }
 
         if (BuildConfig.DEBUG) {
-            showDebugCodeDialog(code)
-        } else {
-            otpManager.clear()
-            finishSubmitting()
-            showToast(R.string.err_sms_failed)
+            showDebugCodeDialog(result, code)
+            return
         }
+
+        if (result == SmsResult.SENT) {
+            finishSubmitting()
+            navigateToOtp()
+            return
+        }
+
+        otpManager.clear()
+        finishSubmitting()
+        showToast(R.string.err_sms_failed)
     }
 
-    private fun showDebugCodeDialog(code: String) {
-        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
+    private fun showDebugCodeDialog(result: SmsResult, code: String) {
+        val bodyId = if (result == SmsResult.SENT) {
+            R.string.dialog_debug_code_sent_body
+        } else {
+            R.string.dialog_debug_code_body
+        }
+
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_debug_code_title)
-            .setMessage(getString(R.string.dialog_debug_code_body, code))
+            .setMessage(getString(bodyId, code))
             .setPositiveButton(R.string.btn_continue) { _, _ ->
                 finishSubmitting()
                 navigateToOtp()
@@ -251,7 +325,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showPermanentlyDeniedDialog() {
-        MaterialAlertDialogBuilder(this, MaterialR.style.ThemeOverlay_Material3_MaterialAlertDialog)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.dialog_sms_permission_title)
             .setMessage(R.string.dialog_sms_permission_body)
             .setPositiveButton(R.string.btn_open_settings) { _, _ ->

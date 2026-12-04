@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cx_surface"
     android:fillViewport="true">
 
     <LinearLayout
@@ -11,46 +10,41 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/layout_reg_top_band"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="wrap_content"
             android:background="@drawable/bg_signal_band"
+            android:gravity="bottom"
+            android:minHeight="96dp"
             android:paddingStart="@dimen/space_16"
             android:paddingEnd="@dimen/space_16"
             android:paddingBottom="@dimen/space_16">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:orientation="horizontal">
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:letterSpacing="-0.02"
+                android:text="@string/wordmark_concert"
+                android:textColor="@color/cx_on_surface"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="-0.02"
-                    android:text="Concert"
-                    android:textColor="@color/cx_on_surface"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:letterSpacing="-0.02"
+                android:text="@string/wordmark_x"
+                android:textColor="@color/cx_neon"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="-0.02"
-                    android:text="X"
-                    android:textColor="@color/cx_neon"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-        </FrameLayout>
+        </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/layout_reg_form"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -91,10 +85,11 @@
                     android:autofillHints="newUsername"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/field_height"
+                    android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:imeOptions="actionNext"
                     android:inputType="text"
+                    android:minHeight="@dimen/field_height"
                     android:maxLength="30"
                     android:singleLine="true"
                     android:textColor="@color/cx_on_surface"
@@ -125,10 +120,11 @@
                     android:autofillHints="newPassword"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/field_height"
+                    android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:imeOptions="actionNext"
                     android:inputType="textPassword"
+                    android:minHeight="@dimen/field_height"
                     android:maxLength="64"
                     android:singleLine="true"
                     android:textColor="@color/cx_on_surface"
@@ -157,10 +153,11 @@
                     android:autofillHints="emailAddress"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/field_height"
+                    android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
+                    android:minHeight="@dimen/field_height"
                     android:maxLength="100"
                     android:singleLine="true"
                     android:textColor="@color/cx_on_surface"
@@ -189,10 +186,11 @@
                     android:autofillHints="phone"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/field_height"
+                    android:layout_height="wrap_content"
                     android:fontFamily="@font/jetbrains_mono"
                     android:imeOptions="actionDone"
                     android:inputType="phone"
+                    android:minHeight="@dimen/field_height"
                     android:maxLength="13"
                     android:singleLine="true"
                     android:textColor="@color/cx_on_surface"
