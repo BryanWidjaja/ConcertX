@@ -13,6 +13,7 @@ import com.example.concertx.data.model.Concert
 import com.example.concertx.databinding.ItemConcertBinding
 import com.example.concertx.databinding.ItemConcertFeaturedBinding
 import com.example.concertx.databinding.ItemSectionHeaderBinding
+import com.example.concertx.ui.components.SignalPlateDrawable
 import com.example.concertx.util.Formatters
 import com.example.concertx.util.TextHighlighter
 
@@ -114,6 +115,17 @@ class ConcertAdapter(
         private val binding: ItemConcertFeaturedBinding,
         private val onItemClick: (Concert) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
+
+        init {
+            val context = binding.root.context
+            val bottomRadius = context.resources.getDimension(R.dimen.corner_large)
+            binding.featuredPlate.background = SignalPlateDrawable.create(
+                context,
+                topStartRadius = 0f,
+                bottomRadius = bottomRadius,
+            )
+        }
+
         fun bind(item: ConcertListItem.Featured) {
             val concert = item.concert
             binding.tvFeaturedTitle.text = concert.title

@@ -21,9 +21,9 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.ConcertX.TopLarge" />
 
     <LinearLayout
+        android:id="@+id/featured_plate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_featured_plate"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_16"

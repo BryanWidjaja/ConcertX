@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
@@ -16,6 +17,9 @@ import com.example.concertx.databinding.FragmentHomeBinding
 import com.example.concertx.ui.detail.ConcertDetailActivity
 import com.example.concertx.ui.search.SearchActivity
 import com.example.concertx.util.Formatters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class HomeFragment : Fragment() {
 
@@ -45,7 +49,7 @@ class HomeFragment : Fragment() {
         setupRecyclerView()
         setupListeners()
 
-        loadConcerts(forceNetwork = false)
+        loadConcerts(forceNetwork = false, shouldRefreshCache = savedInstanceState == null)
     }
 
     private fun setupRecyclerView() {
@@ -65,48 +69,64 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun loadConcerts(forceNetwork: Boolean) {
-        val cached = concertDao.getAll()
+    private fun loadConcerts(forceNetwork: Boolean, shouldRefreshCache: Boolean = true) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val cached = withContext(Dispatchers.IO) { concertDao.getAll() }
 
-        if (cached.isNotEmpty() && !forceNetwork) {
-            displayConcerts(cached)
-            fetchFromNetwork(silent = true)
-            return
+            if (cached.isNotEmpty() && !forceNetwork) {
+                displayConcerts(cached)
+                if (shouldRefreshCache) {
+                    fetchFromNetwork(silent = true)
+                }
+                return@launch
+            }
+
+            binding.skeletonHome.visibility = View.VISIBLE
+            binding.emptyStateHome.root.visibility = View.GONE
+            binding.rvConcerts.visibility = View.GONE
+
+            fetchFromNetwork(silent = false)
         }
-
-        binding.progressHome.visibility = View.VISIBLE
-        binding.emptyStateHome.root.visibility = View.GONE
-        binding.rvConcerts.visibility = View.GONE
-
-        fetchFromNetwork(silent = false)
     }
 
     private fun fetchFromNetwork(silent: Boolean) {
         concertApi.fetchConcerts(
-            onSuccess = { concerts ->
-                if (_binding == null) {
-                    return@fetchConcerts
-                }
-
-                concertDao.upsertAll(concerts)
-                val updated = concertDao.getAll()
-                binding.progressHome.visibility = View.GONE
-                displayConcerts(updated)
-            },
-            onError = {
-                if (_binding == null) {
-                    return@fetchConcerts
-                }
-
-                val cached = concertDao.getAll()
-                binding.progressHome.visibility = View.GONE
-                if (cached.isNotEmpty()) {
-                    displayConcerts(cached)
-                } else if (!silent) {
-                    showErrorState()
-                }
-            }
+            onSuccess = { concerts -> handleFetchSuccess(concerts) },
+            onError = { handleFetchError(silent) },
         )
+    }
+
+    private fun handleFetchSuccess(concerts: List<Concert>) {
+        if (_binding == null) {
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val updated = withContext(Dispatchers.IO) {
+                concertDao.upsertAll(concerts)
+                concertDao.getAll()
+            }
+
+            binding.skeletonHome.visibility = View.GONE
+            displayConcerts(updated)
+        }
+    }
+
+    private fun handleFetchError(silent: Boolean) {
+        if (_binding == null) {
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val cached = withContext(Dispatchers.IO) { concertDao.getAll() }
+
+            binding.skeletonHome.visibility = View.GONE
+            if (cached.isNotEmpty()) {
+                displayConcerts(cached)
+            } else if (!silent) {
+                showErrorState()
+            }
+        }
     }
 
     private fun displayConcerts(concerts: List<Concert>) {
@@ -164,8 +184,12 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (_binding != null) {
-            val cached = concertDao.getAll()
+        if (_binding == null) {
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val cached = withContext(Dispatchers.IO) { concertDao.getAll() }
             if (cached.isNotEmpty()) {
                 displayConcerts(cached)
             }
