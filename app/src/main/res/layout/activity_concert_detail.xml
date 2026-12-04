@@ -18,7 +18,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Hero Poster Section with Floating Back Button -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="270dp">
@@ -44,7 +43,6 @@
 
             </FrameLayout>
 
-            <!-- Sheet Overlapping Content -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -75,7 +73,6 @@
                     android:textColor="@color/cx_on_surface_variant"
                     android:textSize="14sp" />
 
-                <!-- Meta Rows -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -102,7 +99,8 @@
                     <TextView
                         android:id="@+id/tv_detail_chip_past"
                         android:layout_width="wrap_content"
-                        android:layout_height="24dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="24dp"
                         android:layout_marginStart="@dimen/space_8"
                         android:background="@drawable/bg_chip"
                         android:fontFamily="@font/plus_jakarta_sans"
@@ -141,7 +139,6 @@
 
                 </LinearLayout>
 
-                <!-- Venue Map Frame / Fallback (Frame 08, 09) -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/map_height"
@@ -161,7 +158,6 @@
 
                 </FrameLayout>
 
-                <!-- About Section -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -188,17 +184,14 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Fixed Bottom Buy Dock (Frame 07, 10, 11) -->
     <LinearLayout
         android:id="@+id/dock_buy_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_dock_plate"
         android:orientation="vertical"
         android:padding="@dimen/space_16"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <!-- Row 1: Price and Stock Chip -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -218,7 +211,8 @@
             <TextView
                 android:id="@+id/tv_detail_stock"
                 android:layout_width="wrap_content"
-                android:layout_height="24dp"
+                android:layout_height="wrap_content"
+                android:minHeight="24dp"
                 android:background="@drawable/bg_stock_chip"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:gravity="center"
@@ -229,8 +223,8 @@
 
         </LinearLayout>
 
-        <!-- Row 2: Stepper (160dp) + Buy Tickets Button (56dp) -->
         <LinearLayout
+            android:id="@+id/row_buy"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_12"
@@ -238,6 +232,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/stepper_wrapper"
                 android:layout_width="@dimen/stepper_width_detail"
                 android:layout_height="wrap_content">
 
