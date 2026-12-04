@@ -16,7 +16,6 @@
     
     <color name="cx_error">#FF9FB0</color>
     <color name="cx_on_error">#3A0D18</color>
-    <color name="cx_success">#7FE0B4</color>
     
     <color name="cx_neon">#B9F21B</color>
     <color name="cx_on_neon">#10201A</color>
