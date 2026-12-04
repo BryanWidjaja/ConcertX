@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Spacing scale -->
-    <dimen name="space_2">2dp</dimen>
     <dimen name="space_4">4dp</dimen>
     <dimen name="space_8">8dp</dimen>
     <dimen name="space_12">12dp</dimen>
@@ -10,23 +8,22 @@
     <dimen name="space_32">32dp</dimen>
     <dimen name="space_48">48dp</dimen>
 
-    <!-- Corner radii -->
     <dimen name="corner_small">8dp</dimen>
     <dimen name="corner_medium">12dp</dimen>
     <dimen name="corner_large">16dp</dimen>
     <dimen name="cut_corner">12dp</dimen>
     <dimen name="plate_stroke">1dp</dimen>
 
-    <!-- Target & Component Heights -->
     <dimen name="touch_min">48dp</dimen>
     <dimen name="button_height">56dp</dimen>
     <dimen name="button_row_height">48dp</dimen>
     <dimen name="field_height">56dp</dimen>
-    <dimen name="field_error_height">20dp</dimen>
     <dimen name="stepper_width_detail">160dp</dimen>
     <dimen name="avatar_size">56dp</dimen>
     <dimen name="map_height">184dp</dimen>
     <dimen name="poster_featured_height">246dp</dimen>
     <dimen name="poster_list">72dp</dimen>
     <dimen name="poster_trx">64dp</dimen>
+    <dimen name="auth_band_height">240dp</dimen>
+    <dimen name="detail_hero_height">270dp</dimen>
 </resources>
