@@ -291,24 +291,35 @@ class OtpActivity : AppCompatActivity() {
 
         SmsSender.sendOtp(this, phoneNumber, newCode) { result ->
             isResending = false
+            val isCommitted = shouldCommitResend(result)
+            if (isCommitted) {
+                otpManager.commitResend(newCode)
+            }
+
             if (!isDestroyed) {
-                showResendResult(result, newCode)
+                showResendResult(result, newCode, isCommitted)
             }
         }
     }
 
-    private fun showResendResult(result: SmsResult, newCode: String) {
+    private fun shouldCommitResend(result: SmsResult): Boolean {
+        if (result == SmsResult.NO_PERMISSION) {
+            return false
+        }
+        return result == SmsResult.SENT || BuildConfig.DEBUG
+    }
+
+    private fun showResendResult(result: SmsResult, newCode: String, isCommitted: Boolean) {
         if (result == SmsResult.NO_PERMISSION) {
             showToast(R.string.err_sms_permission)
             return
         }
 
-        if (result != SmsResult.SENT && !BuildConfig.DEBUG) {
+        if (!isCommitted) {
             showToast(R.string.err_sms_failed)
             return
         }
 
-        otpManager.commitResend(newCode)
         if (BuildConfig.DEBUG) {
             showDebugCodeDialog(result, newCode)
         }
