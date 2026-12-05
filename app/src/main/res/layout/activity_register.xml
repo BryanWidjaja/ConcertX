@@ -189,7 +189,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/jetbrains_mono"
                     android:imeOptions="actionDone"
-                    android:inputType="phone"
+                    android:inputType="number"
                     android:minHeight="@dimen/field_height"
                     android:maxLength="13"
                     android:singleLine="true"
