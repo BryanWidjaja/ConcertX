@@ -12,6 +12,9 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
+private const val MAX_LATITUDE = 90.0
+private const val MAX_LONGITUDE = 180.0
+
 class ConcertApi(context: Context) {
 
     private val requestQueue: RequestQueue = getRequestQueue(context)
@@ -81,7 +84,7 @@ class ConcertApi(context: Context) {
     }
 
     private fun parseItem(jsonObject: JSONObject): Concert? {
-        return try {
+        val concert = try {
             Concert(
                 concertId = jsonObject.getInt("concertId"),
                 title = jsonObject.getString("title"),
@@ -98,7 +101,20 @@ class ConcertApi(context: Context) {
             )
         } catch (error: JSONException) {
             Log.w(TAG, "Skipped concert item", error)
-            null
+            return null
         }
+
+        if (!hasStorableRanges(concert)) {
+            Log.w(TAG, "Skipped out-of-range concert ${concert.concertId}")
+            return null
+        }
+        return concert
     }
+}
+
+internal fun hasStorableRanges(concert: Concert): Boolean {
+    val isLatitudeValid = concert.latitude in -MAX_LATITUDE..MAX_LATITUDE
+    val isLongitudeValid = concert.longitude in -MAX_LONGITUDE..MAX_LONGITUDE
+    val isAmountValid = concert.price >= 0 && concert.stock >= 0
+    return isLatitudeValid && isLongitudeValid && isAmountValid
 }
