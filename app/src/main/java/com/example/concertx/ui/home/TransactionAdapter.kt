@@ -1,5 +1,6 @@
 package com.example.concertx.ui.home
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -15,6 +16,8 @@ import com.example.concertx.ui.components.SignalPlateDrawable
 import com.example.concertx.util.Formatters
 
 private const val LARGE_FONT_SCALE = 1.5f
+private const val KEY_DRAFT_TEXTS = "key_draft_texts"
+private const val KEY_ROW_ERRORS = "key_row_errors"
 
 class TransactionAdapter(
     private val onUpdateClick: (TransactionItem, String) -> Unit,
@@ -71,6 +74,39 @@ class TransactionAdapter(
     fun clearRowDraft(transactionId: Long) {
         draftTexts.remove(transactionId)
         rowErrors.remove(transactionId)
+    }
+
+    fun saveState(outState: Bundle) {
+        outState.putBundle(KEY_DRAFT_TEXTS, textsToBundle(draftTexts))
+        outState.putBundle(KEY_ROW_ERRORS, textsToBundle(rowErrors))
+    }
+
+    fun restoreState(savedState: Bundle?) {
+        if (savedState == null) {
+            return
+        }
+
+        bundleToTexts(savedState.getBundle(KEY_DRAFT_TEXTS), draftTexts)
+        bundleToTexts(savedState.getBundle(KEY_ROW_ERRORS), rowErrors)
+    }
+
+    private fun textsToBundle(texts: Map<Long, String>): Bundle {
+        val bundle = Bundle()
+        for ((transactionId, text) in texts) {
+            bundle.putString(transactionId.toString(), text)
+        }
+        return bundle
+    }
+
+    private fun bundleToTexts(bundle: Bundle?, texts: MutableMap<Long, String>) {
+        if (bundle == null) {
+            return
+        }
+
+        for (key in bundle.keySet()) {
+            val text = bundle.getString(key) ?: continue
+            texts[key.toLong()] = text
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TransactionViewHolder {

@@ -50,6 +50,14 @@ class TransactionFragment : Fragment() {
         transactionDao = TransactionDao(DatabaseHelper.getInstance(context))
 
         setupRecyclerView()
+        adapter.restoreState(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::adapter.isInitialized) {
+            adapter.saveState(outState)
+        }
     }
 
     private fun setupRecyclerView() {
