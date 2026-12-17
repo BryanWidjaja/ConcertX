@@ -11,7 +11,7 @@
         android:orientation="vertical">
 
         <LinearLayout
-            android:id="@+id/layout_reg_top_band"
+            android:id="@+id/layoutRegisterTopBand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_signal_band"
@@ -26,8 +26,8 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:letterSpacing="-0.02"
-                android:text="@string/wordmark_concert"
-                android:textColor="@color/cx_on_surface"
+                android:text="Concert"
+                android:textColor="@color/on_surface"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -36,15 +36,15 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:letterSpacing="-0.02"
-                android:text="@string/wordmark_x"
-                android:textColor="@color/cx_neon"
+                android:text="X"
+                android:textColor="@color/neon"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/layout_reg_form"
+            android:id="@+id/layoutRegisterForm"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -59,29 +59,29 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:letterSpacing="-0.01"
-                android:text="@string/title_register"
-                android:textColor="@color/cx_on_surface"
+                android:text="Create account"
+                android:textColor="@color/on_surface"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_reg_username"
+                android:id="@+id/tilRegisterUsername"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
-                android:hint="@string/hint_username"
+                android:hint="Username"
                 app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
                 app:boxCornerRadiusBottomStart="@dimen/corner_medium"
                 app:boxCornerRadiusTopEnd="@dimen/corner_medium"
                 app:boxCornerRadiusTopStart="@dimen/corner_medium"
-                app:boxStrokeColor="@color/cx_outline"
+                app:boxStrokeColor="@color/outline"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1.5dp"
-                app:hintTextColor="@color/cx_on_surface_variant">
+                app:hintTextColor="@color/on_surface_variant">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_reg_username"
+                    android:id="@+id/etRegisterUsername"
                     android:autofillHints="newUsername"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
@@ -92,31 +92,31 @@
                     android:minHeight="@dimen/field_height"
                     android:maxLength="30"
                     android:singleLine="true"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_reg_password"
+                android:id="@+id/tilRegisterPassword"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
-                android:hint="@string/hint_password"
+                android:hint="Password"
                 app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
                 app:boxCornerRadiusBottomStart="@dimen/corner_medium"
                 app:boxCornerRadiusTopEnd="@dimen/corner_medium"
                 app:boxCornerRadiusTopStart="@dimen/corner_medium"
-                app:boxStrokeColor="@color/cx_outline"
+                app:boxStrokeColor="@color/outline"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1.5dp"
                 app:endIconMode="password_toggle"
-                app:endIconTint="@color/cx_on_surface_variant"
-                app:hintTextColor="@color/cx_on_surface_variant">
+                app:endIconTint="@color/on_surface_variant"
+                app:hintTextColor="@color/on_surface_variant">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_reg_password"
+                    android:id="@+id/etRegisterPassword"
                     android:autofillHints="newPassword"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
@@ -127,29 +127,29 @@
                     android:minHeight="@dimen/field_height"
                     android:maxLength="64"
                     android:singleLine="true"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_reg_email"
+                android:id="@+id/tilRegisterEmail"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
-                android:hint="@string/hint_email"
+                android:hint="Email"
                 app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
                 app:boxCornerRadiusBottomStart="@dimen/corner_medium"
                 app:boxCornerRadiusTopEnd="@dimen/corner_medium"
                 app:boxCornerRadiusTopStart="@dimen/corner_medium"
-                app:boxStrokeColor="@color/cx_outline"
+                app:boxStrokeColor="@color/outline"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1.5dp"
-                app:hintTextColor="@color/cx_on_surface_variant">
+                app:hintTextColor="@color/on_surface_variant">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_reg_email"
+                    android:id="@+id/etRegisterEmail"
                     android:autofillHints="emailAddress"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
@@ -160,29 +160,29 @@
                     android:minHeight="@dimen/field_height"
                     android:maxLength="100"
                     android:singleLine="true"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_reg_phone"
+                android:id="@+id/tilRegisterPhone"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
-                android:hint="@string/hint_phone"
+                android:hint="Phone number"
                 app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
                 app:boxCornerRadiusBottomStart="@dimen/corner_medium"
                 app:boxCornerRadiusTopEnd="@dimen/corner_medium"
                 app:boxCornerRadiusTopStart="@dimen/corner_medium"
-                app:boxStrokeColor="@color/cx_outline"
+                app:boxStrokeColor="@color/outline"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1.5dp"
-                app:hintTextColor="@color/cx_on_surface_variant">
+                app:hintTextColor="@color/on_surface_variant">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_reg_phone"
+                    android:id="@+id/etRegisterPhone"
                     android:autofillHints="phone"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
@@ -191,27 +191,26 @@
                     android:imeOptions="actionDone"
                     android:inputType="number"
                     android:minHeight="@dimen/field_height"
-                    android:maxLength="13"
                     android:singleLine="true"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btn_register"
+                android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height"
                 android:layout_marginTop="@dimen/space_24"
                 android:background="@drawable/bg_signal_button"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/btn_register"
-                android:textColor="@color/sel_signal_button_text"
+                android:text="Create account"
+                android:textColor="@color/selector_signal_button_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_login_link"
+                android:id="@+id/tvLoginLink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
@@ -220,7 +219,7 @@
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:gravity="center"
                 android:minHeight="@dimen/touch_min"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
         </LinearLayout>

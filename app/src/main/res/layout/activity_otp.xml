@@ -5,7 +5,7 @@
     android:layout_height="match_parent">
 
     <LinearLayout
-        android:id="@+id/app_bar_otp"
+        android:id="@+id/appBarOtp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -16,11 +16,11 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
-            android:id="@+id/btn_back_otp"
+            android:id="@+id/btnBackOtp"
             android:layout_width="@dimen/touch_min"
             android:layout_height="@dimen/touch_min"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_navigate_up"
+            android:contentDescription="Navigate up"
             android:src="@drawable/ic_arrow_back" />
 
     </LinearLayout>
@@ -29,8 +29,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@id/layout_dock_otp"
-        app:layout_constraintTop_toBottomOf="@id/app_bar_otp">
+        app:layout_constraintBottom_toTopOf="@id/layoutDockOtp"
+        app:layout_constraintTop_toBottomOf="@id/appBarOtp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -46,8 +46,8 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:letterSpacing="-0.01"
-                android:text="@string/title_otp"
-                android:textColor="@color/cx_on_surface"
+                android:text="Verify code"
+                android:textColor="@color/on_surface"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
@@ -56,28 +56,28 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/otp_instruction"
-                android:textColor="@color/cx_on_surface_variant"
+                android:text="Enter the 6-digit code we sent to your phone"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="16sp" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_otp_code"
+                android:id="@+id/tilOtpCode"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_24"
-                android:hint="@string/hint_code"
+                android:hint="Code"
                 app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
                 app:boxCornerRadiusBottomStart="@dimen/corner_medium"
                 app:boxCornerRadiusTopEnd="@dimen/corner_medium"
                 app:boxCornerRadiusTopStart="@dimen/corner_medium"
-                app:boxStrokeColor="@color/cx_outline"
+                app:boxStrokeColor="@color/outline"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1.5dp"
-                app:hintTextColor="@color/cx_on_surface_variant">
+                app:hintTextColor="@color/on_surface_variant">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_otp_code"
+                    android:id="@+id/etOtpCode"
                     android:autofillHints="smsOTPCode"
                     android:importantForAutofill="yes"
                     android:layout_width="match_parent"
@@ -90,22 +90,22 @@
                     android:maxLength="6"
                     android:minHeight="64dp"
                     android:singleLine="true"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="26sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                android:id="@+id/tv_otp_expiry"
+                android:id="@+id/tvOtpExpiry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_12"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
             <TextView
-                android:id="@+id/tv_resend_text"
+                android:id="@+id/tvResendText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
@@ -116,7 +116,7 @@
                 android:fontFamily="@font/jetbrains_mono"
                 android:gravity="center_vertical"
                 android:minHeight="@dimen/touch_min"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -124,7 +124,7 @@
     </ScrollView>
 
     <LinearLayout
-        android:id="@+id/layout_dock_otp"
+        android:id="@+id/layoutDockOtp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="@dimen/space_16"
@@ -133,13 +133,13 @@
         app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btn_verify_code"
+            android:id="@+id/btnVerifyCode"
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_height"
             android:background="@drawable/bg_signal_button"
             android:fontFamily="@font/plus_jakarta_sans"
-            android:text="@string/btn_verify_code"
-            android:textColor="@color/sel_signal_button_text"
+            android:text="Verify code"
+            android:textColor="@color/selector_signal_button_text"
             android:textSize="16sp"
             android:textStyle="bold" />
 
