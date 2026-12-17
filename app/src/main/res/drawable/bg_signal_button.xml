@@ -3,20 +3,20 @@
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
             <corners android:radius="@dimen/corner_medium" />
-            <solid android:color="@color/cx_surface_container_high" />
+            <solid android:color="@color/surface_container_high" />
         </shape>
     </item>
     <item>
-        <ripple android:color="@color/cx_on_accent">
+        <ripple android:color="@color/on_accent">
             <item>
                 <shape android:shape="rectangle">
                     <corners android:radius="@dimen/corner_medium" />
                     <gradient
                         android:angle="0"
-                        android:centerColor="@color/cx_neon"
+                        android:centerColor="@color/neon"
                         android:centerX="0.35"
-                        android:endColor="@color/cx_mint"
-                        android:startColor="@color/cx_neon"
+                        android:endColor="@color/mint"
+                        android:startColor="@color/neon"
                         android:type="linear" />
                 </shape>
             </item>

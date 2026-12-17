@@ -3,15 +3,15 @@
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
             <corners android:radius="@dimen/corner_medium" />
-            <solid android:color="@color/cx_surface_container_high" />
+            <solid android:color="@color/surface_container_high" />
         </shape>
     </item>
     <item>
-        <ripple android:color="@color/cx_accent">
+        <ripple android:color="@color/accent">
             <item>
                 <shape android:shape="rectangle">
                     <corners android:radius="@dimen/corner_medium" />
-                    <solid android:color="@color/cx_accent_container" />
+                    <solid android:color="@color/accent_container" />
                 </shape>
             </item>
         </ripple>

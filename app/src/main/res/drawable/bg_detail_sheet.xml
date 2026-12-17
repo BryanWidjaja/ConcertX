@@ -6,5 +6,5 @@
         android:topRightRadius="@dimen/corner_large"
         android:bottomLeftRadius="0dp"
         android:bottomRightRadius="0dp" />
-    <solid android:color="@color/cx_surface" />
+    <solid android:color="@color/surface" />
 </shape>

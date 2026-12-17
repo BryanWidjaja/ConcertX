@@ -4,8 +4,8 @@
 
     <gradient
         android:angle="315"
-        android:endColor="@color/cx_plate_tint"
-        android:startColor="@color/cx_plate"
+        android:endColor="@color/plate_tint"
+        android:startColor="@color/plate"
         android:type="linear" />
 
 </shape>
