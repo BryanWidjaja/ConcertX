@@ -151,7 +151,7 @@ class ConcertDetailActivity : AppCompatActivity() {
                 if (!isTopBarShown) {
                     topBar.visibility = View.INVISIBLE
                 }
-            }
+            }.start()
         }
     }
 
