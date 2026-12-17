@@ -4,30 +4,27 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val defaultMapsApiKey = "DEFAULT_API_KEY"
-val mapsKeyFileNames = listOf("local.defaults.properties", "secrets.properties")
-val mapsKeyProperties = Properties()
-val mapsKeyFiles = mapsKeyFileNames.map { fileName -> rootProject.file(fileName) }
-val existingMapsKeyFiles = mapsKeyFiles.filter { keyFile -> keyFile.exists() }
-for (keyFile in existingMapsKeyFiles) {
-    keyFile.inputStream().use { stream -> mapsKeyProperties.load(stream) }
+val secretsProperties = Properties()
+val secretsFile = rootProject.file("secrets.properties")
+if (secretsFile.exists()) {
+    secretsFile.inputStream().use { stream -> secretsProperties.load(stream) }
 }
-val mapsApiKey: String = mapsKeyProperties.getProperty("MAPS_API_KEY", defaultMapsApiKey)
+val mapsApiKey = secretsProperties.getProperty("MAPS_API_KEY", "DEFAULT_API_KEY")
 
 android {
     namespace = "com.example.concertx"
-    compileSdk = 37
+    compileSdk {
+        version = release(37)
+    }
 
     defaultConfig {
         applicationId = "com.example.concertx"
-        minSdk = 26
+        minSdk = 37
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
-        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
     }
 
     buildFeatures {
@@ -37,29 +34,24 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            optimization {
+                enable = false
+            }
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
     implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.material)
     implementation(libs.androidx.recyclerview)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.volley)
     implementation(libs.play.services.maps)
-
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
 }
