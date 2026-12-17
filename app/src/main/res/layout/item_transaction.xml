@@ -73,10 +73,11 @@
 
     </LinearLayout>
 
-    <com.example.concertx.ui.components.PerforationView
+    <View
         android:id="@+id/viewPerforation"
         android:layout_width="match_parent"
         android:layout_height="16dp"
+        android:background="@drawable/bg_perforation"
         android:layout_marginTop="@dimen/space_12"
         android:layout_marginBottom="@dimen/space_12" />
 
