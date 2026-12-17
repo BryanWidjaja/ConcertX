@@ -21,20 +21,7 @@ private const val GIST_URL =
 
 class ConcertApi(context: Context) {
 
-    private val requestQueue: RequestQueue = getRequestQueue(context)
-
-    companion object {
-        @Volatile
-        private var sharedQueue: RequestQueue? = null
-
-        private fun getRequestQueue(context: Context): RequestQueue {
-            return sharedQueue ?: synchronized(this) {
-                sharedQueue ?: Volley.newRequestQueue(context.applicationContext).also {
-                    sharedQueue = it
-                }
-            }
-        }
-    }
+    private val requestQueue: RequestQueue = Volley.newRequestQueue(context.applicationContext)
 
     fun fetchConcerts(onSuccess: (List<Concert>) -> Unit, onError: (Exception) -> Unit) {
         val request = JsonArrayRequest(
@@ -52,8 +39,9 @@ class ConcertApi(context: Context) {
         requestQueue.add(request)
     }
 
-    fun cancelAll() {
+    fun stop() {
         requestQueue.cancelAll(REQUEST_TAG)
+        requestQueue.stop()
     }
 
     private fun parseConcerts(jsonArray: JSONArray): List<Concert> {

@@ -63,7 +63,7 @@ class HomeFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        concertApi.cancelAll()
+        concertApi.stop()
         _binding = null
         super.onDestroyView()
     }
