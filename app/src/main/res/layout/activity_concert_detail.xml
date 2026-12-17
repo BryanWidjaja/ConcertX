@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:map="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_detail"
+        android:id="@+id/scrollDetail"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@id/dock_buy_bar"
+        app:layout_constraintBottom_toTopOf="@id/layoutDockBuy"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
@@ -18,12 +19,12 @@
             android:orientation="vertical">
 
             <FrameLayout
-                android:id="@+id/hero_container"
+                android:id="@+id/heroContainer"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/detail_hero_height">
 
                 <ImageView
-                    android:id="@+id/iv_detail_hero"
+                    android:id="@+id/ivDetailHero"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="@null"
@@ -32,20 +33,20 @@
                     android:src="@drawable/ic_poster_placeholder" />
 
                 <View
-                    android:id="@+id/view_hero_scrim"
+                    android:id="@+id/viewHeroScrim"
                     android:layout_width="match_parent"
                     android:layout_height="96dp"
                     android:background="@drawable/bg_hero_scrim"
                     android:importantForAccessibility="no" />
 
                 <ImageButton
-                    android:id="@+id/btn_back_detail"
+                    android:id="@+id/btnBackDetail"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="12dp"
                     android:layout_marginTop="32dp"
                     android:background="@drawable/bg_circle_button"
-                    android:contentDescription="@string/cd_navigate_up"
+                    android:contentDescription="Navigate up"
                     android:src="@drawable/ic_arrow_back" />
 
             </FrameLayout>
@@ -62,85 +63,74 @@
                 android:paddingBottom="@dimen/space_24">
 
                 <TextView
-                    android:id="@+id/tv_detail_title"
+                    android:id="@+id/tvDetailTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:letterSpacing="-0.01"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_detail_artist"
+                    android:id="@+id/tvDetailArtist"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
                     android:fontFamily="@font/plus_jakarta_sans"
-                    android:textColor="@color/cx_on_surface_variant"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="14sp" />
 
                 <TextView
-                    android:id="@+id/tv_detail_date"
+                    android:id="@+id/tvDetailDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_16"
                     android:drawablePadding="@dimen/space_8"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center_vertical"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp"
                     app:drawableStartCompat="@drawable/ic_calendar_today" />
 
                 <TextView
-                    android:id="@+id/tv_detail_location"
+                    android:id="@+id/tvDetailLocation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_8"
                     android:drawablePadding="@dimen/space_8"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center_vertical"
-                    android:textColor="@color/cx_on_surface"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp"
                     app:drawableStartCompat="@drawable/ic_location_on" />
 
-                <FrameLayout
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/mapFragment"
+                    android:name="com.google.android.gms.maps.SupportMapFragment"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/map_height"
-                    android:layout_marginTop="@dimen/space_16">
-
-                    <androidx.fragment.app.FragmentContainerView
-                        android:id="@+id/map_container"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <include
-                        android:id="@+id/map_fallback_card"
-                        layout="@layout/view_map_fallback"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:visibility="gone" />
-
-                </FrameLayout>
+                    android:layout_marginTop="@dimen/space_16"
+                    map:liteMode="true" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_24"
                     android:fontFamily="@font/plus_jakarta_sans"
-                    android:text="@string/section_about"
-                    android:textColor="@color/cx_on_surface"
+                    android:text="About"
+                    android:textColor="@color/on_surface"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_detail_description"
+                    android:id="@+id/tvDetailDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_8"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:lineSpacingExtra="4dp"
-                    android:textColor="@color/cx_on_surface_variant"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="16sp" />
 
             </LinearLayout>
@@ -150,11 +140,11 @@
     </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
-        android:id="@+id/top_bar_detail"
+        android:id="@+id/appBarDetail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:alpha="0"
-        android:background="@color/cx_surface"
+        android:background="@color/surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_12"
@@ -163,15 +153,15 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
-            android:id="@+id/btn_back_top_bar"
+            android:id="@+id/btnBackAppBar"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/bg_circle_button"
-            android:contentDescription="@string/cd_navigate_up"
+            android:contentDescription="Navigate up"
             android:src="@drawable/ic_arrow_back" />
 
         <TextView
-            android:id="@+id/tv_top_bar_title"
+            android:id="@+id/tvAppBarTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_12"
@@ -180,14 +170,14 @@
             android:ellipsize="end"
             android:fontFamily="@font/plus_jakarta_sans"
             android:maxLines="1"
-            android:textColor="@color/cx_on_surface"
+            android:textColor="@color/on_surface"
             android:textSize="18sp"
             android:textStyle="bold" />
 
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/dock_buy_bar"
+        android:id="@+id/layoutDockBuy"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -201,17 +191,17 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tv_detail_price"
+                android:id="@+id/tvDetailPrice"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_on_surface"
+                android:textColor="@color/on_surface"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_detail_stock"
+                android:id="@+id/tvDetailStock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="24dp"
@@ -220,32 +210,27 @@
                 android:gravity="center"
                 android:paddingStart="@dimen/space_8"
                 android:paddingEnd="@dimen/space_8"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/row_buy"
+            android:id="@+id/rowBuy"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_12"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <LinearLayout
-                android:id="@+id/stepper_wrapper"
+            <include
+                android:id="@+id/stepperDetail"
+                layout="@layout/view_quantity_stepper"
                 android:layout_width="@dimen/stepper_width_detail"
-                android:layout_height="wrap_content">
-
-                <include
-                    android:id="@+id/stepper_detail"
-                    layout="@layout/view_quantity_stepper" />
-
-            </LinearLayout>
+                android:layout_height="wrap_content" />
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btn_buy_tickets"
+                android:id="@+id/btnBuyTickets"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/button_height"
                 android:layout_marginStart="@dimen/space_12"
@@ -253,8 +238,8 @@
                 android:background="@drawable/bg_signal_button"
                 android:enabled="false"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/btn_buy_tickets"
-                android:textColor="@color/sel_signal_button_text"
+                android:text="Buy tickets"
+                android:textColor="@color/selector_signal_button_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 

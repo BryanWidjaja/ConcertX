@@ -5,7 +5,7 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/app_bar_profile"
+        android:id="@+id/appBarProfile"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="64dp"
@@ -20,8 +20,8 @@
             android:accessibilityHeading="true"
             android:fontFamily="@font/plus_jakarta_sans"
             android:letterSpacing="-0.01"
-            android:text="@string/title_profile"
-            android:textColor="@color/cx_on_surface"
+            android:text="Profile"
+            android:textColor="@color/on_surface"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -45,31 +45,34 @@
                 android:padding="@dimen/space_16">
 
                 <TextView
-                    android:id="@+id/tv_avatar_initial"
+                    android:id="@+id/tvAvatarInitial"
                     android:layout_width="@dimen/avatar_size"
                     android:layout_height="@dimen/avatar_size"
                     android:background="@drawable/bg_avatar"
                     android:fontFamily="@font/plus_jakarta_sans"
                     android:gravity="center"
                     android:importantForAccessibility="no"
-                    android:textColor="@color/cx_on_accent_container"
+                    android:textColor="@color/on_accent_container"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_profile_username"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvProfileUsername"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_16"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
                     android:fontFamily="@font/plus_jakarta_sans"
-                    android:textColor="@color/cx_on_surface"
+                    android:maxLines="1"
+                    android:textColor="@color/on_surface"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/row_email"
+                android:id="@+id/rowEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="72dp"
@@ -104,17 +107,17 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/plus_jakarta_sans"
-                            android:text="@string/hint_email"
-                            android:textColor="@color/cx_on_surface_variant"
+                            android:text="Email"
+                            android:textColor="@color/on_surface_variant"
                             android:textSize="14sp" />
 
                         <TextView
-                            android:id="@+id/tv_profile_email"
+                            android:id="@+id/tvProfileEmail"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/plus_jakarta_sans"
-                            android:textColor="@color/cx_on_surface"
+                            android:textColor="@color/on_surface"
                             android:textIsSelectable="true"
                             android:textSize="16sp" />
 
@@ -125,12 +128,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/cx_outline_variant" />
+                    android:background="@color/outline_variant" />
 
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/row_phone"
+                android:id="@+id/rowPhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="72dp"
@@ -165,17 +168,17 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/plus_jakarta_sans"
-                            android:text="@string/hint_phone"
-                            android:textColor="@color/cx_on_surface_variant"
+                            android:text="Phone number"
+                            android:textColor="@color/on_surface_variant"
                             android:textSize="14sp" />
 
                         <TextView
-                            android:id="@+id/tv_profile_phone"
+                            android:id="@+id/tvProfilePhone"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/jetbrains_mono"
-                            android:textColor="@color/cx_on_surface"
+                            android:textColor="@color/on_surface"
                             android:textIsSelectable="true"
                             android:textSize="16sp" />
 
@@ -186,12 +189,12 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/cx_outline_variant" />
+                    android:background="@color/outline_variant" />
 
             </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btn_logout"
+                android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height"
                 android:layout_marginStart="@dimen/space_16"
@@ -199,8 +202,8 @@
                 android:layout_marginEnd="@dimen/space_16"
                 android:background="@drawable/bg_error_outline_button"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/btn_logout"
-                android:textColor="@color/cx_error"
+                android:text="Log out"
+                android:textColor="@color/error"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 

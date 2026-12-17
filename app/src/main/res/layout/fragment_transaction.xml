@@ -5,7 +5,7 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/app_bar_tickets"
+        android:id="@+id/appBarTransactions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -20,8 +20,8 @@
             android:fontFamily="@font/plus_jakarta_sans"
             android:accessibilityHeading="true"
             android:letterSpacing="-0.01"
-            android:text="@string/title_tickets"
-            android:textColor="@color/cx_on_surface"
+            android:text="Transactions"
+            android:textColor="@color/on_surface"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -32,7 +32,7 @@
         android:layout_height="match_parent">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_transactions"
+            android:id="@+id/rvTransactions"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
@@ -40,7 +40,7 @@
             android:paddingBottom="@dimen/space_16" />
 
         <include
-            android:id="@+id/empty_state_trx"
+            android:id="@+id/emptyStateTransactions"
             layout="@layout/view_empty_state"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

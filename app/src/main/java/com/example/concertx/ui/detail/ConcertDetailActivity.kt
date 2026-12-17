@@ -1,53 +1,34 @@
 package com.example.concertx.ui.detail
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.NestedScrollView
-import androidx.lifecycle.lifecycleScope
-import com.example.concertx.BuildConfig
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.android.gms.maps.model.MarkerOptions
+
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.ConcertDao
 import com.example.concertx.data.local.dao.TransactionDao
 import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.data.model.Concert
-import com.example.concertx.data.model.PurchaseResult
 import com.example.concertx.databinding.ActivityConcertDetailBinding
 import com.example.concertx.ui.components.QuantityStepperBinder
 import com.example.concertx.ui.components.SignalPlateDrawable
-import com.example.concertx.ui.home.setPoster
 import com.example.concertx.util.Formatters
-import com.example.concertx.util.QuantityCheck
-import com.example.concertx.util.QuantityRules
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMapOptions
-import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapStyleOptions
-import com.google.android.gms.maps.model.MarkerOptions
-import java.util.Locale
-import kotlin.math.max
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.example.concertx.util.applyWindowInsets
+import com.example.concertx.util.enableDarkEdgeToEdge
+import com.example.concertx.util.setPoster
 
-private const val DEFAULT_API_KEY = "DEFAULT_API_KEY"
-private const val COORDINATES_FORMAT = "%.4f, %.4f"
 private const val MAP_ZOOM = 15f
-private const val LARGE_FONT_SCALE = 1.5f
-private const val MIN_TICKET_QUANTITY = 1
 private const val SCRIM_EXTRA_HEIGHT_DP = 48
 private const val TOP_BAR_FADE_MILLIS = 150L
 
@@ -59,8 +40,7 @@ class ConcertDetailActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var stepperBinder: QuantityStepperBinder
 
-    private var currentStock: Int = 0
-    private var isPurchasing = false
+    private var currentStock = 0
     private var isTopBarShown = false
 
     companion object {
@@ -69,10 +49,7 @@ class ConcertDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-        )
+        enableDarkEdgeToEdge()
         binding = ActivityConcertDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -80,114 +57,80 @@ class ConcertDetailActivity : AppCompatActivity() {
         concertDao = ConcertDao(dbHelper)
         transactionDao = TransactionDao(dbHelper)
         sessionManager = SessionManager(this)
-        stepperBinder = QuantityStepperBinder(
-            stepperLayout = binding.stepperDetail.tilStepper,
-            minQuantity = MIN_TICKET_QUANTITY,
-        )
+        stepperBinder = QuantityStepperBinder(binding.stepperDetail.tilQuantity)
 
         setupDockPlate()
-        setupLargeFontLayout()
-        setupWindowInsets()
+        setupInsets()
         setupTopBar()
-        binding.btnBackDetail.setOnClickListener {
-            finish()
-        }
-
-        val mapFragment = findOrAddMapFragment()
-        val concertId = intent.getIntExtra(EXTRA_CONCERT_ID, -1)
-        loadConcert(concertId, mapFragment)
+        loadSelectedConcert()
     }
 
-    private fun loadConcert(concertId: Int, mapFragment: SupportMapFragment?) {
-        lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.IO) { concertDao.getById(concertId) }
+    private fun loadSelectedConcert() {
+        val concertId = intent.getIntExtra(EXTRA_CONCERT_ID, -1)
+        val concert = concertDao.getById(concertId)
 
-            if (loaded == null) {
-                showToast(R.string.err_generic)
-                finish()
-                return@launch
-            }
-
-            bindConcertData(loaded)
-            showVenue(loaded, mapFragment)
-            setupBuy(loaded)
+        if (concert == null) {
+            showToast("Concert not found")
+            finish()
+            return
         }
+
+        bindConcert(concert)
+        setupMap(concert)
+        setupBuyForm(concert)
     }
 
     private fun setupDockPlate() {
         val cornerLarge = resources.getDimension(R.dimen.corner_large)
-        binding.dockBuyBar.background = SignalPlateDrawable.create(
+        binding.layoutDockBuy.background = SignalPlateDrawable.create(
             context = this,
             topStartRadius = cornerLarge,
             bottomRadius = 0f,
         )
     }
 
-    private fun setupLargeFontLayout() {
-        if (resources.configuration.fontScale < LARGE_FONT_SCALE) {
-            return
-        }
-
-        val spacing = resources.getDimensionPixelSize(R.dimen.space_12)
-        val matchWidth = ViewGroup.LayoutParams.MATCH_PARENT
-        val stepperParams = binding.stepperWrapper.layoutParams as LinearLayout.LayoutParams
-        val buyParams = binding.btnBuyTickets.layoutParams as LinearLayout.LayoutParams
-
-        binding.rowBuy.orientation = LinearLayout.VERTICAL
-        stepperParams.width = matchWidth
-        buyParams.width = matchWidth
-        buyParams.weight = 0f
-        buyParams.marginStart = 0
-        buyParams.topMargin = spacing
-        binding.stepperWrapper.layoutParams = stepperParams
-        binding.btnBuyTickets.layoutParams = buyParams
-    }
-
-    private fun setupWindowInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val barTypes = WindowInsetsCompat.Type.systemBars() or
-                WindowInsetsCompat.Type.displayCutout()
-            val bars = insets.getInsets(barTypes)
-            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
-            val spacing = resources.getDimensionPixelSize(R.dimen.space_16)
+    private fun setupInsets() {
+        val spacing = resources.getDimensionPixelSize(R.dimen.space_16)
+        binding.root.applyWindowInsets { bars, keyboard ->
             applyHeroInsets(bars.top, spacing)
 
             binding.root.setPadding(bars.left, 0, bars.right, 0)
-            binding.topBarDetail.setPadding(
-                binding.topBarDetail.paddingLeft,
+            binding.appBarDetail.setPadding(
+                binding.appBarDetail.paddingLeft,
                 bars.top,
-                binding.topBarDetail.paddingRight,
+                binding.appBarDetail.paddingRight,
                 0,
             )
-            binding.dockBuyBar.setPadding(
+            binding.layoutDockBuy.setPadding(
                 spacing,
                 spacing,
                 spacing,
-                spacing + max(bars.bottom, keyboard.bottom),
+                spacing + maxOf(bars.bottom, keyboard.bottom),
             )
-            insets
         }
     }
 
     private fun applyHeroInsets(topInset: Int, spacing: Int) {
-        val backParams = binding.btnBackDetail.layoutParams as? ViewGroup.MarginLayoutParams
-        backParams?.topMargin = topInset + spacing
-        binding.btnBackDetail.layoutParams = backParams
-
         val scrimExtra = (SCRIM_EXTRA_HEIGHT_DP * resources.displayMetrics.density).toInt()
-        val scrimParams = binding.viewHeroScrim.layoutParams
-        scrimParams.height = topInset + scrimExtra
-        binding.viewHeroScrim.layoutParams = scrimParams
+        binding.btnBackDetail.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = topInset + spacing
+        }
+        binding.viewHeroScrim.updateLayoutParams {
+            height = topInset + scrimExtra
+        }
     }
 
     private fun setupTopBar() {
-        binding.btnBackTopBar.setOnClickListener {
+        binding.btnBackDetail.setOnClickListener {
+            finish()
+        }
+        binding.btnBackAppBar.setOnClickListener {
             finish()
         }
         binding.scrollDetail.setOnScrollChangeListener(
             NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
-                val revealOffset = binding.heroContainer.height - binding.topBarDetail.height
-                updateTopBar(isVisible = scrollY >= revealOffset)
+                val revealOffset = binding.heroContainer.height - binding.appBarDetail.height
+                updateTopBar(scrollY >= revealOffset)
             },
         )
     }
@@ -198,7 +141,8 @@ class ConcertDetailActivity : AppCompatActivity() {
         }
 
         isTopBarShown = isVisible
-        val topBar = binding.topBarDetail
+        val topBar = binding.appBarDetail
+
         if (isVisible) {
             topBar.visibility = View.VISIBLE
             topBar.animate().alpha(1f).setDuration(TOP_BAR_FADE_MILLIS).start()
@@ -211,39 +155,44 @@ class ConcertDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun bindConcertData(concert: Concert) {
+    private fun bindConcert(concert: Concert) {
         binding.ivDetailHero.setPoster(concert.image)
         binding.tvDetailTitle.text = concert.title
-        binding.tvTopBarTitle.text = concert.title
+        binding.tvAppBarTitle.text = concert.title
         binding.tvDetailArtist.text = concert.artist
-        binding.tvDetailDate.text = Formatters.dateDetail(concert.date)
-        binding.tvDetailLocation.text = formatLocation(concert)
+        binding.tvDetailDate.text = Formatters.formatDetailDate(concert.date)
+        binding.tvDetailLocation.text = Formatters.formatLocation(concert.venue, concert.city)
         binding.tvDetailDescription.text = concert.description
-        binding.tvDetailPrice.text = Formatters.price(concert.price)
+        binding.tvDetailPrice.text = Formatters.formatPrice(concert.price)
         updateStockDisplay(concert.stock)
-    }
-
-    private fun formatLocation(concert: Concert): String {
-        return Formatters.location(concert.venue, concert.city)
     }
 
     private fun updateStockDisplay(stock: Int) {
         currentStock = stock
-        if (stock > 0) {
-            binding.tvDetailStock.text = getString(R.string.stock_left, stock)
-            binding.tvDetailStock.setTextColor(
-                ContextCompat.getColor(this, R.color.cx_on_surface_variant),
-            )
-            binding.stepperDetail.tilStepper.isEnabled = true
-        } else {
-            binding.tvDetailStock.text = getString(R.string.stock_sold_out)
-            binding.tvDetailStock.setTextColor(ContextCompat.getColor(this, R.color.cx_error))
-            binding.stepperDetail.tilStepper.isEnabled = false
+        val colorId = if (stock > 0) R.color.on_surface_variant else R.color.error
+        binding.tvDetailStock.text = if (stock > 0) "$stock left" else "Sold out"
+        binding.tvDetailStock.setTextColor(ContextCompat.getColor(this, colorId))
+        binding.stepperDetail.tilQuantity.isEnabled = stock > 0
+        refreshBuyEnabled()
+    }
+
+    private fun setupMap(concert: Concert) {
+        val mapFragment = supportFragmentManager
+            .findFragmentById(R.id.mapFragment) as SupportMapFragment
+        mapFragment.getMapAsync { googleMap ->
+            val venuePosition = LatLng(concert.latitude, concert.longitude)
+            val markerOptions = MarkerOptions()
+                .position(venuePosition)
+                .title(concert.venue)
+                .snippet(concert.city)
+            googleMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_dark))
+            googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(venuePosition, MAP_ZOOM))
+            googleMap.addMarker(markerOptions)?.showInfoWindow()
         }
     }
 
-    private fun setupBuy(concert: Concert) {
-        bindStepper(stepperBinder.currentText())
+    private fun setupBuyForm(concert: Concert) {
+        bindStepper("")
         binding.btnBuyTickets.setOnClickListener {
             handleBuyClick(concert)
         }
@@ -257,148 +206,56 @@ class ConcertDetailActivity : AppCompatActivity() {
     }
 
     private fun refreshBuyEnabled() {
-        val hasStock = currentStock > 0
-        val hasQuantity = QuantityRules.isPositiveNumber(stepperBinder.currentText())
-        binding.btnBuyTickets.isEnabled = hasStock && hasQuantity && !isPurchasing
-    }
-
-    private fun showToast(messageId: Int, vararg formatArgs: Any) {
-        Toast.makeText(this, getString(messageId, *formatArgs), Toast.LENGTH_SHORT).show()
-    }
-
-    private fun showStockToast(limit: Int) {
-        val message = resources.getQuantityString(R.plurals.err_qty_stock, limit, limit)
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        val enteredQuantity = stepperBinder.getCurrentText().trim().toIntOrNull()
+        val isQuantityValid = enteredQuantity != null && enteredQuantity > 0
+        binding.btnBuyTickets.isEnabled = currentStock > 0 && isQuantityValid
     }
 
     private fun handleBuyClick(concert: Concert) {
-        if (isPurchasing) {
-            return
-        }
+        val quantityText = stepperBinder.getCurrentText().trim()
+        val quantity = readValidQuantity(quantityText) ?: return
 
-        when (val check = QuantityRules.check(stepperBinder.currentText(), currentStock)) {
-            is QuantityCheck.Empty -> showToast(R.string.err_qty_empty)
-            is QuantityCheck.NotPositive -> showToast(R.string.err_qty_invalid)
-            is QuantityCheck.OverLimit -> showStockToast(check.limit)
-            is QuantityCheck.Valid -> purchase(concert, check.quantity)
-        }
-    }
-
-    private fun purchase(concert: Concert, quantity: Int) {
-        val userId = sessionManager.current()
+        val userId = sessionManager.getCurrentUserId()
         if (userId == -1L) {
-            showToast(R.string.err_generic)
+            showToast("Session expired. Please log in again")
             finish()
             return
         }
 
-        isPurchasing = true
-        refreshBuyEnabled()
-        lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                transactionDao.purchase(userId, concert.concertId, quantity)
-            }
-
-            isPurchasing = false
-            handlePurchaseResult(result, concert, quantity)
-        }
-    }
-
-    private suspend fun handlePurchaseResult(
-        result: PurchaseResult,
-        concert: Concert,
-        quantity: Int,
-    ) {
-        when (result) {
-            is PurchaseResult.Success -> handlePurchaseSuccess(concert, quantity)
-            is PurchaseResult.OutOfStock -> {
-                showStockToast(result.stockLeft)
-                updateStockDisplay(result.stockLeft)
-                bindStepper("")
-            }
-            is PurchaseResult.Error -> {
-                showToast(R.string.err_generic)
-                refreshBuyEnabled()
-            }
-        }
-    }
-
-    private suspend fun handlePurchaseSuccess(concert: Concert, quantity: Int) {
-        val message = resources.getQuantityString(
-            R.plurals.msg_buy_success,
-            quantity,
-            quantity,
-            concert.title,
-        )
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-
-        val updated = withContext(Dispatchers.IO) { concertDao.getById(concert.concertId) }
-        val newStock = updated?.stock ?: (currentStock - quantity)
-        updateStockDisplay(newStock)
-        bindStepper("")
-    }
-
-    private fun isMapAvailable(): Boolean {
-        val mapsApiKey = BuildConfig.MAPS_API_KEY
-        val hasRealKey = mapsApiKey.isNotBlank() && mapsApiKey != DEFAULT_API_KEY
-        val playServicesStatus = GoogleApiAvailability.getInstance()
-            .isGooglePlayServicesAvailable(this)
-        val hasPlayServices = playServicesStatus == ConnectionResult.SUCCESS
-        return hasRealKey && hasPlayServices
-    }
-
-    private fun findOrAddMapFragment(): SupportMapFragment? {
-        if (!isMapAvailable()) {
-            return null
-        }
-
-        val existing = supportFragmentManager.findFragmentById(R.id.map_container)
-        if (existing is SupportMapFragment) {
-            return existing
-        }
-
-        val options = GoogleMapOptions().liteMode(true)
-        val mapFragment = SupportMapFragment.newInstance(options)
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.map_container, mapFragment)
-            .commitNow()
-        return mapFragment
-    }
-
-    private fun showVenue(concert: Concert, mapFragment: SupportMapFragment?) {
-        if (mapFragment == null) {
-            showMapFallback(concert)
+        val isPurchased = transactionDao.purchase(userId, concert.concertId, quantity)
+        if (!isPurchased) {
+            showToast("Purchase failed. Please try again")
             return
         }
 
-        mapFragment.getMapAsync { googleMap ->
-            val position = LatLng(concert.latitude, concert.longitude)
-            val marker = MarkerOptions()
-                .position(position)
-                .title(concert.venue)
-                .snippet(concert.city)
-            val mapStyle = MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_dark)
-            googleMap.setMapStyle(mapStyle)
-            googleMap.setOnMapClickListener(::ignoreMapClick)
-            googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, MAP_ZOOM))
-            val venueMarker = googleMap.addMarker(marker) ?: return@getMapAsync
-            venueMarker.showInfoWindow()
-            googleMap.setOnMapLoadedCallback(venueMarker::showInfoWindow)
+        updateStockDisplay(currentStock - quantity)
+        bindStepper("")
+        val ticketLabel = if (quantity == 1) "ticket" else "tickets"
+        showToast("Purchased $quantity $ticketLabel for ${concert.title}")
+    }
+
+    private fun readValidQuantity(quantityText: String): Int? {
+        if (quantityText.isEmpty()) {
+            showToast("Please enter a quantity")
+            return null
         }
+
+        val quantity = quantityText.toIntOrNull()
+        if (quantity == null || quantity <= 0) {
+            showToast("Quantity must be a number above 0")
+            return null
+        }
+
+        if (quantity > currentStock) {
+            val ticketLabel = if (currentStock == 1) "ticket" else "tickets"
+            showToast("Only $currentStock $ticketLabel left")
+            return null
+        }
+
+        return quantity
     }
 
-    private fun ignoreMapClick(position: LatLng) {
-    }
-
-    private fun showMapFallback(concert: Concert) {
-        binding.mapContainer.visibility = View.GONE
-        binding.mapFallbackCard.root.visibility = View.VISIBLE
-        binding.mapFallbackCard.tvFallbackVenue.text = formatLocation(concert)
-        binding.mapFallbackCard.tvFallbackCoords.text = String.format(
-            Locale.ENGLISH,
-            COORDINATES_FORMAT,
-            concert.latitude,
-            concert.longitude,
-        )
+    private fun showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 }

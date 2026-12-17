@@ -4,17 +4,16 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
-import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
+
 import com.example.concertx.R
 
-private const val LINE_STROKE_WIDTH = 2f
-private const val DASH_LENGTH = 12f
-private const val DASH_GAP = 8f
-private const val NOTCH_RADIUS_DP = 8f
-private const val LINE_INSET = 4f
+private const val DASH_LENGTH_DP = 5f
+private const val DASH_GAP_DP = 5f
+private const val STROKE_WIDTH_DP = 1f
+private const val NOTCH_RADIUS_DP = 6f
 
 class PerforationView @JvmOverloads constructor(
     context: Context,
@@ -22,32 +21,29 @@ class PerforationView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    private val notchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = ContextCompat.getColor(context, R.color.cx_surface)
-    }
-
+    private val density = resources.displayMetrics.density
+    private val notchRadius = NOTCH_RADIUS_DP * density
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = LINE_STROKE_WIDTH
-        color = ContextCompat.getColor(context, R.color.cx_outline_variant)
-        pathEffect = DashPathEffect(floatArrayOf(DASH_LENGTH, DASH_GAP), 0f)
+        strokeWidth = STROKE_WIDTH_DP * density
+        color = ContextCompat.getColor(context, R.color.outline_variant)
+        pathEffect = DashPathEffect(
+            floatArrayOf(DASH_LENGTH_DP * density, DASH_GAP_DP * density),
+            0f,
+        )
     }
-
-    private val linePath = Path()
-    private val notchRadius = NOTCH_RADIUS_DP * resources.displayMetrics.density
+    private val notchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = ContextCompat.getColor(context, R.color.surface)
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val centerY = height / 2f
-        val viewWidth = width.toFloat()
-
+        val lineStartX = notchRadius
+        val lineEndX = width - notchRadius
+        canvas.drawLine(lineStartX, centerY, lineEndX, centerY, linePaint)
         canvas.drawCircle(0f, centerY, notchRadius, notchPaint)
-        canvas.drawCircle(viewWidth, centerY, notchRadius, notchPaint)
-
-        linePath.reset()
-        linePath.moveTo(notchRadius + LINE_INSET, centerY)
-        linePath.lineTo(viewWidth - notchRadius - LINE_INSET, centerY)
-        canvas.drawPath(linePath, linePaint)
+        canvas.drawCircle(width.toFloat(), centerY, notchRadius, notchPaint)
     }
 }

@@ -8,11 +8,10 @@
     android:layout_marginEnd="@dimen/space_16"
     android:layout_marginBottom="@dimen/space_12"
     android:background="@drawable/bg_card"
-    android:orientation="vertical"
-    android:padding="0dp">
+    android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/layout_trx_header"
+        android:id="@+id/layoutTransactionHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -22,9 +21,9 @@
         android:paddingEnd="@dimen/space_16">
 
         <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/iv_trx_thumb"
-            android:layout_width="@dimen/poster_trx"
-            android:layout_height="@dimen/poster_trx"
+            android:id="@+id/ivTransactionThumb"
+            android:layout_width="@dimen/poster_transaction"
+            android:layout_height="@dimen/poster_transaction"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop"
@@ -32,7 +31,7 @@
             app:shapeAppearanceOverlay="@style/ShapeAppearance.ConcertX.Small" />
 
         <LinearLayout
-            android:id="@+id/layout_trx_info"
+            android:id="@+id/layoutTransactionInfo"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_16"
@@ -40,34 +39,34 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_trx_title"
+                android:id="@+id/tvTransactionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:maxLines="2"
-                android:textColor="@color/cx_on_surface"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_trx_location"
+                android:id="@+id/tvTransactionLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:singleLine="true"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
             <TextView
-                android:id="@+id/tv_trx_date"
+                android:id="@+id/tvTransactionDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_4"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_on_surface"
+                android:textColor="@color/on_surface"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -75,7 +74,7 @@
     </LinearLayout>
 
     <com.example.concertx.ui.components.PerforationView
-        android:id="@+id/view_perforation"
+        android:id="@+id/viewPerforation"
         android:layout_width="match_parent"
         android:layout_height="16dp"
         android:layout_marginTop="@dimen/space_12"
@@ -90,7 +89,7 @@
         android:paddingBottom="@dimen/space_16">
 
         <LinearLayout
-            android:id="@+id/layout_saved_plate"
+            android:id="@+id/layoutSavedPlate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_12"
@@ -103,28 +102,28 @@
             android:paddingBottom="@dimen/space_4">
 
             <TextView
-                android:id="@+id/tv_saved_label"
+                android:id="@+id/tvSavedLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/label_saved_quantity"
-                android:textColor="@color/cx_on_surface"
+                android:text="Saved quantity"
+                android:textColor="@color/on_surface"
                 android:textSize="14sp" />
 
             <TextView
-                android:id="@+id/tv_saved_value"
+                android:id="@+id/tvSavedValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_neon"
+                android:textColor="@color/neon"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
         <include
-            android:id="@+id/stepper_container"
+            android:id="@+id/stepperTransaction"
             layout="@layout/view_quantity_stepper" />
 
         <LinearLayout
@@ -134,21 +133,20 @@
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btn_update_quantity"
+                android:id="@+id/btnUpdateQuantity"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:minHeight="@dimen/button_row_height"
                 android:background="@drawable/bg_tonal_button"
-                android:enabled="false"
                 android:fontFamily="@font/plus_jakarta_sans"
-                android:text="@string/btn_update_quantity"
-                android:textColor="@color/sel_tonal_button_text"
+                android:text="Update quantity"
+                android:textColor="@color/selector_tonal_button_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btn_delete"
+                android:id="@+id/btnDelete"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_8"
@@ -159,8 +157,8 @@
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:paddingStart="@dimen/space_16"
                 android:paddingEnd="@dimen/space_16"
-                android:text="@string/btn_delete"
-                android:textColor="@color/cx_error"
+                android:text="Delete"
+                android:textColor="@color/error"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 

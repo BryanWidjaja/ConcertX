@@ -12,26 +12,30 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
-import com.example.concertx.R
 import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.shape.ShapeAppearancePathProvider
 
-private const val PLATE_HOLD_FRACTION = 0.4f
+import com.example.concertx.R
 
-class SignalPlateDrawable(
+private const val PLATE_HOLD_FRACTION = 0.7f
+private const val PLATE_STROKE_DP = 1f
+
+class SignalPlateDrawable private constructor(
     context: Context,
     private val shapeModel: ShapeAppearanceModel,
 ) : Drawable() {
 
-    private val startColor = ContextCompat.getColor(context, R.color.cx_plate)
-    private val endColor = ContextCompat.getColor(context, R.color.cx_plate_tint)
-    private val strokeWidth = context.resources.getDimension(R.dimen.plate_stroke)
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokeWidthPixels = PLATE_STROKE_DP * context.resources.displayMetrics.density
+    private val startColor = ContextCompat.getColor(context, R.color.plate)
+    private val endColor = ContextCompat.getColor(context, R.color.plate_tint)
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = this@SignalPlateDrawable.strokeWidth
-        color = ContextCompat.getColor(context, R.color.cx_plate_edge)
+        strokeWidth = strokeWidthPixels
+        color = ContextCompat.getColor(context, R.color.plate_edge)
     }
     private val plateBounds = RectF()
     private val outlinePath = Path()
@@ -39,7 +43,7 @@ class SignalPlateDrawable(
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
-        val halfStroke = strokeWidth / 2
+        val halfStroke = strokeWidthPixels / 2
 
         plateBounds.set(bounds)
         plateBounds.inset(halfStroke, halfStroke)
@@ -77,7 +81,6 @@ class SignalPlateDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-
         fun create(
             context: Context,
             topStartRadius: Float,

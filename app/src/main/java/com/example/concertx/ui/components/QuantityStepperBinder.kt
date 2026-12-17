@@ -1,21 +1,20 @@
 package com.example.concertx.ui.components
 
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
-import com.example.concertx.util.QuantityRules
-import com.google.android.material.textfield.TextInputLayout
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.R as MaterialR
+import com.google.android.material.textfield.TextInputLayout
 
-class QuantityStepperBinder(
-    stepperLayout: TextInputLayout,
-    private val minQuantity: Int = 1,
-) {
+private const val MIN_QUANTITY = 1
+private const val MAX_QUANTITY = 9999
+
+class QuantityStepperBinder(stepperLayout: TextInputLayout) {
+
     private val editText = checkNotNull(stepperLayout.editText)
     private val decreaseIcon: View = stepperLayout.findViewById(MaterialR.id.text_input_start_icon)
     private val increaseIcon: View = stepperLayout.findViewById(MaterialR.id.text_input_end_icon)
-    private var maxQuantity = Int.MAX_VALUE
-    private var onUserChange: (String) -> Unit = {}
+    private var maxQuantity = MAX_QUANTITY
+    private var onUserChange: () -> Unit = {}
     private var isProgrammaticChange = false
 
     init {
@@ -25,10 +24,15 @@ class QuantityStepperBinder(
         stepperLayout.setEndIconOnClickListener {
             stepBy(1)
         }
-        editText.addTextChangedListener(UserEditWatcher())
+        editText.doAfterTextChanged {
+            refreshIconStates()
+            if (!isProgrammaticChange) {
+                onUserChange()
+            }
+        }
     }
 
-    fun bind(text: String, maxQuantity: Int, onUserChange: (String) -> Unit) {
+    fun bind(text: String, maxQuantity: Int = MAX_QUANTITY, onUserChange: () -> Unit) {
         this.maxQuantity = maxQuantity
         this.onUserChange = onUserChange
         isProgrammaticChange = true
@@ -38,14 +42,16 @@ class QuantityStepperBinder(
         refreshIconStates()
     }
 
-    fun currentText(): String {
+    fun getCurrentText(): String {
         return editText.text?.toString().orEmpty()
     }
 
     private fun stepBy(delta: Int) {
-        val currentValue = currentText().trim().toIntOrNull() ?: 0
-        val nextValue = QuantityRules.clamp(currentValue + delta, minQuantity, maxQuantity)
-
+        if (maxQuantity < MIN_QUANTITY) {
+            return
+        }
+        val currentValue = getCurrentText().trim().toIntOrNull() ?: 0
+        val nextValue = (currentValue + delta).coerceIn(MIN_QUANTITY, maxQuantity)
         if (nextValue == currentValue) {
             return
         }
@@ -56,28 +62,8 @@ class QuantityStepperBinder(
     }
 
     private fun refreshIconStates() {
-        val currentValue = currentText().trim().toIntOrNull()
-        decreaseIcon.isEnabled = currentValue != null && currentValue > minQuantity
+        val currentValue = getCurrentText().trim().toIntOrNull()
+        decreaseIcon.isEnabled = currentValue != null && currentValue > MIN_QUANTITY
         increaseIcon.isEnabled = (currentValue ?: 0) < maxQuantity
-    }
-
-    private inner class UserEditWatcher : TextWatcher {
-
-        override fun beforeTextChanged(
-            text: CharSequence?,
-            start: Int,
-            count: Int,
-            after: Int,
-        ) = Unit
-
-        override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
-
-        override fun afterTextChanged(editable: Editable?) {
-            refreshIconStates()
-
-            if (!isProgrammaticChange) {
-                onUserChange(currentText())
-            }
-        }
     }
 }

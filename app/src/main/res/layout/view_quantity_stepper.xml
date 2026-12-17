@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/til_stepper"
+    android:id="@+id/tilQuantity"
     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:hint="@string/hint_quantity"
+    android:hint="Quantity"
     app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
     app:boxCornerRadiusBottomStart="@dimen/corner_medium"
     app:boxCornerRadiusTopEnd="@dimen/corner_medium"
     app:boxCornerRadiusTopStart="@dimen/corner_medium"
-    app:boxStrokeColor="@color/cx_outline"
+    app:boxStrokeColor="@color/outline"
     app:boxStrokeWidth="1dp"
     app:boxStrokeWidthFocused="1.5dp"
     app:endIconCheckable="false"
-    app:endIconContentDescription="@string/cd_increase_quantity"
+    app:endIconContentDescription="Increase quantity"
     app:endIconDrawable="@drawable/ic_add"
     app:endIconMode="custom"
-    app:endIconTint="@color/sel_stepper_icon"
+    app:endIconTint="@color/selector_stepper_icon"
     app:expandedHintEnabled="false"
-    app:hintTextColor="@color/cx_on_surface_variant"
+    app:hintTextColor="@color/on_surface_variant"
     app:startIconCheckable="false"
-    app:startIconContentDescription="@string/cd_decrease_quantity"
+    app:startIconContentDescription="Decrease quantity"
     app:startIconDrawable="@drawable/ic_remove"
-    app:startIconTint="@color/sel_stepper_icon">
+    app:startIconTint="@color/selector_stepper_icon">
 
     <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/et_quantity"
+        android:id="@+id/etQuantity"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/field_height"
@@ -36,7 +36,7 @@
         android:inputType="number"
         android:maxLength="4"
         android:singleLine="true"
-        android:textColor="@color/cx_on_surface"
+        android:textColor="@color/on_surface"
         android:textSize="16sp" />
 
 </com.google.android.material.textfield.TextInputLayout>

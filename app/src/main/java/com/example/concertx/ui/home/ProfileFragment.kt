@@ -8,18 +8,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.UserDao
-import com.example.concertx.data.local.prefs.OtpManager
 import com.example.concertx.data.local.prefs.SessionManager
 import com.example.concertx.databinding.FragmentProfileBinding
 import com.example.concertx.ui.auth.LoginActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class ProfileFragment : Fragment() {
 
@@ -27,8 +23,6 @@ class ProfileFragment : Fragment() {
     private val binding get() = checkNotNull(_binding)
 
     private lateinit var sessionManager: SessionManager
-    private lateinit var userDao: UserDao
-    private lateinit var otpManager: OtpManager
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,32 +38,41 @@ class ProfileFragment : Fragment() {
 
         val context = requireContext()
         sessionManager = SessionManager(context)
-        userDao = UserDao(DatabaseHelper.getInstance(context))
-        otpManager = OtpManager(context)
+        val userDao = UserDao(DatabaseHelper.getInstance(context))
 
-        populateUserProfile()
-        setupListeners()
+        val user = userDao.findById(sessionManager.getCurrentUserId())
+        if (user == null) {
+            sessionManager.clear()
+            openLogin()
+            return
+        }
+
+        binding.tvAvatarInitial.text = user.username.take(1).uppercase()
+        binding.tvProfileUsername.text = user.username
+        binding.tvProfileEmail.text = user.email
+        binding.tvProfilePhone.text = user.phoneNumber
+        binding.btnLogout.setOnClickListener {
+            confirmLogout()
+        }
     }
 
-    private fun populateUserProfile() {
-        val userId = sessionManager.current()
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            val user = withContext(Dispatchers.IO) {
-                if (userId != -1L) userDao.findById(userId) else null
-            }
-
-            if (user == null) {
+    private fun confirmLogout() {
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Log out of ConcertX?")
+            .setMessage("You will need your password and a new code to log in again.")
+            .setPositiveButton("Log out") { _, _ ->
                 sessionManager.clear()
                 openLogin()
-                return@launch
             }
-
-            binding.tvAvatarInitial.text = user.username.trim().take(1).uppercase()
-            binding.tvProfileUsername.text = user.username
-            binding.tvProfileEmail.text = user.email
-            binding.tvProfilePhone.text = user.phoneNumber
-        }
+            .setNegativeButton("Cancel", null)
+            .show()
+        val errorColor = ContextCompat.getColor(requireContext(), R.color.error)
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setTextColor(errorColor)
     }
 
     private fun openLogin() {
@@ -78,34 +81,5 @@ class ProfileFragment : Fragment() {
         }
         startActivity(intent)
         activity?.finish()
-    }
-
-    private fun setupListeners() {
-        binding.btnLogout.setOnClickListener {
-            showLogoutDialog()
-        }
-    }
-
-    private fun showLogoutDialog() {
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.dialog_logout_title)
-            .setMessage(R.string.dialog_logout_body)
-            .setPositiveButton(R.string.btn_logout) { _, _ ->
-                sessionManager.clear()
-                otpManager.clear()
-                openLogin()
-            }
-            .setNegativeButton(R.string.btn_cancel, null)
-            .show()
-
-        val errorColor = ContextCompat.getColor(requireContext(), R.color.cx_error)
-        val accentColor = ContextCompat.getColor(requireContext(), R.color.cx_accent)
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE)?.setTextColor(errorColor)
-        dialog.getButton(DialogInterface.BUTTON_NEGATIVE)?.setTextColor(accentColor)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }
