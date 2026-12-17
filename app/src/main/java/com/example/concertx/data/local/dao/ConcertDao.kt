@@ -4,85 +4,62 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.sqlite.transaction
+
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.model.Concert
+
+private val LIKE_WILDCARD_REGEX = Regex("""[\\%_]""")
 
 class ConcertDao(private val dbHelper: DatabaseHelper) {
 
     fun upsertAll(concerts: List<Concert>) {
-        val db = dbHelper.writableDatabase
-        db.transaction {
+        dbHelper.writableDatabase.transaction {
             for (concert in concerts) {
-                upsertConcert(db, concert)
+                upsertConcert(this, concert)
             }
         }
     }
 
     fun getAll(): List<Concert> {
-        val db = dbHelper.readableDatabase
-        val cursor = db.rawQuery(
+        val cursor = dbHelper.readableDatabase.rawQuery(
             "SELECT * FROM Concerts ORDER BY Date ASC, ConcertID ASC",
             null,
         )
-        return cursor.use { extractConcerts(it) }
+        return cursor.use { parseConcerts(it) }
     }
 
-    fun getById(id: Int): Concert? {
-        val db = dbHelper.readableDatabase
-        val cursor = db.rawQuery(
+    fun getById(concertId: Int): Concert? {
+        val cursor = dbHelper.readableDatabase.rawQuery(
             "SELECT * FROM Concerts WHERE ConcertID = ?",
-            arrayOf(id.toString()),
+            arrayOf(concertId.toString()),
         )
-        return cursor.use { queryResult ->
-            if (queryResult.moveToFirst()) {
-                parseConcert(queryResult)
-            } else {
-                null
-            }
+        return cursor.use { rows ->
+            if (rows.moveToFirst()) parseConcert(rows) else null
         }
     }
 
     fun search(query: String): List<Concert> {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) {
+        val trimmedQuery = query.trim()
+        if (trimmedQuery.isEmpty()) {
             return getAll()
         }
 
-        val escaped = trimmed
-            .replace("\\", "\\\\")
-            .replace("%", "\\%")
-            .replace("_", "\\_")
-        val pattern = "%$escaped%"
-
-        val db = dbHelper.readableDatabase
-        val cursor = db.rawQuery(
+        val escapedQuery = trimmedQuery.replace(LIKE_WILDCARD_REGEX) { match -> "\\${match.value}" }
+        val pattern = "%$escapedQuery%"
+        val cursor = dbHelper.readableDatabase.rawQuery(
             """
             SELECT * FROM Concerts
             WHERE Title LIKE ? ESCAPE '\'
-               OR Artist LIKE ? ESCAPE '\'
-               OR City LIKE ? ESCAPE '\'
+                OR Artist LIKE ? ESCAPE '\'
+                OR City LIKE ? ESCAPE '\'
             ORDER BY Date ASC, ConcertID ASC
-            """.trimIndent(),
+            """,
             arrayOf(pattern, pattern, pattern),
         )
-        return cursor.use { extractConcerts(it) }
+        return cursor.use { parseConcerts(it) }
     }
 
     private fun upsertConcert(db: SQLiteDatabase, concert: Concert) {
-        val existsCursor = db.rawQuery(
-            "SELECT 1 FROM Concerts WHERE ConcertID = ?",
-            arrayOf(concert.concertId.toString()),
-        )
-        val exists = existsCursor.use { it.moveToFirst() }
-
-        if (exists) {
-            updateConcert(db, concert)
-        } else {
-            insertConcert(db, concert)
-        }
-    }
-
-    private fun updateConcert(db: SQLiteDatabase, concert: Concert) {
         val values = ContentValues().apply {
             put("Title", concert.title)
             put("Artist", concert.artist)
@@ -95,33 +72,20 @@ class ConcertDao(private val dbHelper: DatabaseHelper) {
             put("Image", concert.image)
             put("Description", concert.description)
         }
-        db.update(
+        val updatedRows = db.update(
             "Concerts",
             values,
             "ConcertID = ?",
             arrayOf(concert.concertId.toString()),
         )
-    }
-
-    private fun insertConcert(db: SQLiteDatabase, concert: Concert) {
-        val values = ContentValues().apply {
-            put("ConcertID", concert.concertId)
-            put("Title", concert.title)
-            put("Artist", concert.artist)
-            put("Venue", concert.venue)
-            put("City", concert.city)
-            put("Latitude", concert.latitude)
-            put("Longitude", concert.longitude)
-            put("Date", concert.date)
-            put("Price", concert.price)
-            put("Stock", concert.stock)
-            put("Image", concert.image)
-            put("Description", concert.description)
+        if (updatedRows == 0) {
+            values.put("ConcertID", concert.concertId)
+            values.put("Stock", concert.stock)
+            db.insert("Concerts", null, values)
         }
-        db.insert("Concerts", null, values)
     }
 
-    private fun extractConcerts(cursor: Cursor): List<Concert> {
+    private fun parseConcerts(cursor: Cursor): List<Concert> {
         val concerts = mutableListOf<Concert>()
         while (cursor.moveToNext()) {
             concerts.add(parseConcert(cursor))
