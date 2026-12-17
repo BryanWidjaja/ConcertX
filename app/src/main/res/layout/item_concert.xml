@@ -13,7 +13,7 @@
     android:paddingBottom="@dimen/space_12">
 
     <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/iv_concert_thumb"
+        android:id="@+id/ivConcertThumb"
         android:layout_width="@dimen/poster_list"
         android:layout_height="@dimen/poster_list"
         android:contentDescription="@null"
@@ -30,43 +30,35 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tv_concert_title"
+            android:id="@+id/tvConcertTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/plus_jakarta_sans"
             android:maxLines="2"
-            android:textColor="@color/cx_on_surface"
+            android:textColor="@color/on_surface"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tv_concert_location"
+            android:id="@+id/tvConcertLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="@font/plus_jakarta_sans"
             android:singleLine="true"
-            android:textColor="@color/cx_on_surface_variant"
+            android:textColor="@color/on_surface_variant"
             android:textSize="14sp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tvConcertDate"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tv_concert_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_on_surface"
-                android:textSize="14sp" />
-
-        </LinearLayout>
+            android:fontFamily="@font/jetbrains_mono"
+            android:textColor="@color/on_surface"
+            android:textSize="14sp" />
 
     </LinearLayout>
 

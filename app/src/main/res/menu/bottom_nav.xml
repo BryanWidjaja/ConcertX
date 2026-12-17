@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/nav_home"
-        android:icon="@drawable/sl_nav_home"
-        android:title="@string/nav_home" />
+        android:id="@+id/navHome"
+        android:icon="@drawable/statelist_nav_home"
+        android:title="Home" />
     <item
-        android:id="@+id/nav_tickets"
-        android:icon="@drawable/sl_nav_tickets"
-        android:title="@string/nav_tickets" />
+        android:id="@+id/navTransactions"
+        android:icon="@drawable/statelist_nav_tickets"
+        android:title="Transactions" />
     <item
-        android:id="@+id/nav_profile"
-        android:icon="@drawable/sl_nav_profile"
-        android:title="@string/nav_profile" />
+        android:id="@+id/navProfile"
+        android:icon="@drawable/statelist_nav_profile"
+        android:title="Profile" />
 </menu>

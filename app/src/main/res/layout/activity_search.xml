@@ -16,36 +16,36 @@
         android:paddingBottom="@dimen/space_8">
 
         <ImageButton
-            android:id="@+id/btn_back_search"
+            android:id="@+id/btnBackSearch"
             android:layout_width="@dimen/touch_min"
             android:layout_height="@dimen/touch_min"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_navigate_up"
+            android:contentDescription="Navigate up"
             android:src="@drawable/ic_arrow_back" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/til_search"
+            android:id="@+id/tilSearch"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_4"
             android:layout_weight="1"
-            android:hint="@string/hint_search"
+            android:hint="Search concerts"
             app:boxCornerRadiusBottomEnd="@dimen/corner_medium"
             app:boxCornerRadiusBottomStart="@dimen/corner_medium"
             app:boxCornerRadiusTopEnd="@dimen/corner_medium"
             app:boxCornerRadiusTopStart="@dimen/corner_medium"
-            app:boxStrokeColor="@color/cx_outline"
+            app:boxStrokeColor="@color/outline"
             app:boxStrokeWidth="1dp"
             app:boxStrokeWidthFocused="1.5dp"
-            app:endIconContentDescription="@string/cd_clear_search"
+            app:endIconContentDescription="Clear search"
             app:endIconDrawable="@drawable/ic_close"
             app:endIconMode="custom"
-            app:endIconTint="@color/cx_on_surface"
-            app:hintTextColor="@color/cx_on_surface_variant">
+            app:endIconTint="@color/on_surface"
+            app:hintTextColor="@color/on_surface_variant">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_search"
+                android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/field_height"
@@ -53,7 +53,7 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:singleLine="true"
-                android:textColor="@color/cx_on_surface"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -61,7 +61,7 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/tv_search_count"
+        android:id="@+id/tvSearchCount"
         android:accessibilityLiveRegion="polite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -70,7 +70,7 @@
         android:paddingTop="@dimen/space_8"
         android:paddingEnd="@dimen/space_16"
         android:paddingBottom="@dimen/space_4"
-        android:textColor="@color/cx_on_surface_variant"
+        android:textColor="@color/on_surface_variant"
         android:textSize="14sp"
         android:visibility="gone" />
 
@@ -80,14 +80,14 @@
         android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_search_results"
+            android:id="@+id/rvSearchResults"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingBottom="@dimen/space_16" />
 
         <include
-            android:id="@+id/empty_state_search"
+            android:id="@+id/emptyStateSearch"
             layout="@layout/view_empty_state"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

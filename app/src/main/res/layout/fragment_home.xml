@@ -6,7 +6,7 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/app_bar_home"
+        android:id="@+id/appBarHome"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="64dp"
@@ -22,17 +22,20 @@
             android:accessibilityHeading="true"
             android:fontFamily="@font/plus_jakarta_sans"
             android:letterSpacing="-0.01"
-            android:text="@string/title_concerts"
-            android:textColor="@color/cx_on_surface"
+            android:text="Concerts"
+            android:textColor="@color/on_surface"
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <ImageButton
-            android:id="@+id/btn_search_home"
+        <ImageView
+            android:id="@+id/btnSearchHome"
             android:layout_width="@dimen/touch_min"
             android:layout_height="@dimen/touch_min"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_search_concerts"
+            android:clickable="true"
+            android:contentDescription="Search concerts"
+            android:focusable="true"
+            android:scaleType="center"
             android:src="@drawable/ic_search" />
 
     </LinearLayout>
@@ -42,7 +45,7 @@
         android:layout_height="match_parent">
 
         <LinearLayout
-            android:id="@+id/skeleton_home"
+            android:id="@+id/skeletonHome"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:focusable="false"
@@ -55,7 +58,7 @@
                 android:layout_height="318dp"
                 android:layout_marginStart="@dimen/space_16"
                 android:layout_marginEnd="@dimen/space_16"
-                app:cardBackgroundColor="@color/cx_surface_container_high"
+                app:cardBackgroundColor="@color/surface_container_high"
                 app:cardCornerRadius="@dimen/corner_large"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp" />
@@ -67,14 +70,14 @@
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_concerts"
+            android:id="@+id/rvConcerts"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingBottom="@dimen/space_16" />
 
         <include
-            android:id="@+id/empty_state_home"
+            android:id="@+id/emptyStateHome"
             layout="@layout/view_empty_state"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

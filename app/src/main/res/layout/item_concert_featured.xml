@@ -11,7 +11,7 @@
     android:orientation="vertical">
 
     <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/iv_featured_poster"
+        android:id="@+id/ivFeaturedPoster"
         android:layout_width="match_parent"
         android:layout_height="@dimen/poster_featured_height"
         android:contentDescription="@null"
@@ -21,7 +21,7 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.ConcertX.TopLarge" />
 
     <LinearLayout
-        android:id="@+id/featured_plate"
+        android:id="@+id/layoutFeaturedPlate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
@@ -40,25 +40,25 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_featured_title"
+                android:id="@+id/tvFeaturedTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:maxLines="2"
-                android:textColor="@color/cx_on_surface"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_featured_location"
+                android:id="@+id/tvFeaturedLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="@font/plus_jakarta_sans"
                 android:singleLine="true"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -70,20 +70,20 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_featured_day_month"
+                android:id="@+id/tvFeaturedDayMonth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_neon"
+                android:textColor="@color/neon"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_featured_year"
+                android:id="@+id/tvFeaturedYear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/jetbrains_mono"
-                android:textColor="@color/cx_on_surface_variant"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp" />
 
         </LinearLayout>
