@@ -8,8 +8,6 @@ import androidx.core.database.sqlite.transaction
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.model.Concert
 
-private val LIKE_WILDCARD_REGEX = Regex("""[\\%_]""")
-
 class ConcertDao(private val dbHelper: DatabaseHelper) {
 
     fun upsertAll(concerts: List<Concert>) {
@@ -44,14 +42,11 @@ class ConcertDao(private val dbHelper: DatabaseHelper) {
             return getAll()
         }
 
-        val escapedQuery = trimmedQuery.replace(LIKE_WILDCARD_REGEX) { match -> "\\${match.value}" }
-        val pattern = "%$escapedQuery%"
+        val pattern = "%$trimmedQuery%"
         val cursor = dbHelper.readableDatabase.rawQuery(
             """
             SELECT * FROM Concerts
-            WHERE Title LIKE ? ESCAPE '\'
-                OR Artist LIKE ? ESCAPE '\'
-                OR City LIKE ? ESCAPE '\'
+            WHERE Title LIKE ? OR Artist LIKE ? OR City LIKE ?
             ORDER BY Date ASC, ConcertID ASC
             """,
             arrayOf(pattern, pattern, pattern),
