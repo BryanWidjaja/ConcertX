@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.UserDao
-import com.example.concertx.data.local.prefs.SessionManager
+import com.example.concertx.data.local.preferences.SessionManager
 import com.example.concertx.databinding.ActivityHomeBinding
 import com.example.concertx.ui.auth.LoginActivity
 import com.example.concertx.util.applyWindowInsets

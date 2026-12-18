@@ -1,4 +1,4 @@
-package com.example.concertx.data.local.prefs
+package com.example.concertx.data.local.preferences
 
 import java.security.SecureRandom
 import java.util.Locale

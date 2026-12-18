@@ -1,4 +1,4 @@
-package com.example.concertx.data.remote
+package com.example.concertx.data.network
 
 import android.content.Context
 import android.util.Log

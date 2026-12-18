@@ -18,7 +18,7 @@ import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.ConcertDao
 import com.example.concertx.data.local.dao.TransactionDao
-import com.example.concertx.data.local.prefs.SessionManager
+import com.example.concertx.data.local.preferences.SessionManager
 import com.example.concertx.data.model.Concert
 import com.example.concertx.databinding.ActivityConcertDetailBinding
 import com.example.concertx.ui.components.QuantityStepperBinder

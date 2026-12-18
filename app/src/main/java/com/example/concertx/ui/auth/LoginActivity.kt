@@ -18,8 +18,8 @@ import com.example.concertx.BuildConfig
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.UserDao
-import com.example.concertx.data.local.prefs.OtpManager
-import com.example.concertx.data.local.prefs.SessionManager
+import com.example.concertx.data.local.preferences.OtpManager
+import com.example.concertx.data.local.preferences.SessionManager
 import com.example.concertx.data.model.User
 import com.example.concertx.databinding.ActivityLoginBinding
 import com.example.concertx.ui.home.HomeActivity

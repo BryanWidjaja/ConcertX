@@ -14,7 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.concertx.R
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.TransactionDao
-import com.example.concertx.data.local.prefs.SessionManager
+import com.example.concertx.data.local.preferences.SessionManager
 import com.example.concertx.data.model.TransactionItem
 import com.example.concertx.databinding.FragmentTransactionBinding
 

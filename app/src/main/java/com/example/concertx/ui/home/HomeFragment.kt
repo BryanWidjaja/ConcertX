@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.concertx.data.local.DatabaseHelper
 import com.example.concertx.data.local.dao.ConcertDao
 import com.example.concertx.data.model.Concert
-import com.example.concertx.data.remote.ConcertApi
+import com.example.concertx.data.network.ConcertApi
 import com.example.concertx.databinding.FragmentHomeBinding
 import com.example.concertx.ui.detail.ConcertDetailActivity
 import com.example.concertx.ui.search.SearchActivity
